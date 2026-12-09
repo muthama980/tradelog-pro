@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const { runId, symbol, results } = await request.json();
 
     for (const { pump, trades } of results) {
-      const { data: pumpEvent } = await supabaseAdmin
+      const { data: pumpEvent, error: pumpError } = await supabaseAdmin
         .from('pump_events')
         .insert({
           run_id: runId,
@@ -38,6 +38,11 @@ export async function POST(request: Request) {
         })
         .select('id')
         .single();
+
+      if (pumpError) {
+        console.error('Pump insert error:', pumpError.message, pumpError.details);
+        return NextResponse.json({ error: `Pump insert failed: ${pumpError.message}` }, { status: 500 });
+      }
 
       if (trades.length > 0 && pumpEvent) {
         const tradeRows = trades.map((t: any) => ({
@@ -58,7 +63,11 @@ export async function POST(request: Request) {
           r_multiple: t.rMultiple,
           hold_duration_minutes: t.holdDuration,
         }));
-        await supabaseAdmin.from('scanner_trades').insert(tradeRows);
+        const { error: tradeError } = await supabaseAdmin.from('scanner_trades').insert(tradeRows);
+        if (tradeError) {
+          console.error('Trade insert error:', tradeError.message, tradeError.details);
+          return NextResponse.json({ error: `Trade insert failed: ${tradeError.message}` }, { status: 500 });
+        }
       }
     }
 
