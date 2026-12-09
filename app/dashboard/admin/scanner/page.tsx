@@ -464,7 +464,7 @@ export default function ScannerPage() {
         ['Liquidation Rate', `${data.summary.liqRate.toFixed(1)}%`],
         ['Net P&L ($15/10x)', `$${data.summary.netPnl15x10.toFixed(2)}`],
         ['Verdict', v?.verdict || ''],
-        ['Recommendation', v?.safe ? 'Safe to trade' : 'Do not trade'],
+        ['Recommendation', v?.recommendation || ''],
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), 'Summary');
 
@@ -655,34 +655,51 @@ export default function ScannerPage() {
     const bestMargin = byMargin
       .sort((a, b) => b.totalPnl - a.totalPnl)[0];
 
-    if (summary.winRate > 55 && best) {
+    const netPnl = summary.netPnl15x10;
+    const avgR = summary.avgR;
+
+    if (netPnl > 0 && avgR > 0.3 && best) {
       return {
-        verdict: 'Strategy is viable',
+        verdict: 'Strategy is profitable',
         color: 'text-signal-green',
         bg: 'border-signal-green/30',
         bestLeverage: best.leverage,
         bestMargin: bestMargin?.margin || 15,
         expectedPnl: best.avgPnl,
+        recommendation: 'Safe to trade with proper sizing',
         safe: true,
       };
-    } else if (summary.winRate >= 45) {
+    } else if (netPnl > 0 && avgR > 0) {
       return {
-        verdict: 'Marginal — needs refinement',
+        verdict: 'Strategy is marginally profitable',
         color: 'text-amber-400',
         bg: 'border-amber-400/30',
         bestLeverage: best?.leverage || byLeverage[0]?.leverage,
         bestMargin: bestMargin?.margin || 15,
         expectedPnl: best?.avgPnl || summary.avgPnl,
+        recommendation: 'Trade with caution — edge is thin',
+        safe: false,
+      };
+    } else if (avgR > -0.2) {
+      return {
+        verdict: 'Strategy is breakeven',
+        color: 'text-amber-400',
+        bg: 'border-amber-400/30',
+        bestLeverage: best?.leverage || byLeverage[0]?.leverage,
+        bestMargin: bestMargin?.margin || 15,
+        expectedPnl: best?.avgPnl || summary.avgPnl,
+        recommendation: 'Not recommended — no clear edge',
         safe: false,
       };
     } else {
       return {
-        verdict: "Strategy doesn't work at this threshold",
+        verdict: 'Strategy is NOT viable',
         color: 'text-signal-red',
         bg: 'border-signal-red/30',
         bestLeverage: null,
         bestMargin: null,
         expectedPnl: summary.avgPnl,
+        recommendation: 'Do NOT trade — negative expected value',
         safe: false,
       };
     }
@@ -824,9 +841,9 @@ export default function ScannerPage() {
               <label className="text-xs text-text-muted block mb-1.5">TP reversion (%)</label>
               <input
                 type="number"
-                min={10}
+                min={1}
                 max={100}
-                step={5}
+                step={1}
                 value={settings.takeProfitReversion}
                 onChange={e => setSettings(s => ({ ...s, takeProfitReversion: Number(e.target.value) }))}
                 className="form-input"
@@ -948,7 +965,7 @@ export default function ScannerPage() {
                 </div>
                 <div>
                   <span className={`font-semibold ${verdict.safe ? 'text-signal-green' : 'text-signal-red'}`}>
-                    {verdict.safe ? 'Safe to trade' : 'Do not trade'}
+                    {verdict.recommendation}
                   </span>
                 </div>
               </div>

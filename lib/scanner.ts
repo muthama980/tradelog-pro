@@ -65,16 +65,25 @@ export function simulateShort(
   tpReversion: number = 0.5
 ): any | null {
   const peakIndex = pump.peakIndex;
-  if (!peakIndex || peakIndex >= candles.length - 1) return null;
+  if (peakIndex == null || peakIndex >= candles.length - 1) return null;
 
-  for (let i = peakIndex + 1; i < Math.min(peakIndex + 60, candles.length); i++) {
+  // Look for pullback entry within 120 candles (10 hours) after peak
+  for (let i = peakIndex + 1; i < Math.min(peakIndex + 120, candles.length); i++) {
     const pullbackFromPeak = (pump.peakPrice - candles[i][3]) / pump.peakPrice;
 
     if (pullbackFromPeak >= pullbackEntry) {
       const entryPrice = candles[i][4];
+
+      // SL above peak + buffer (price rising = loss for shorts)
       const stopLoss = pump.peakPrice * (1 + slBuffer);
-      const moveSize = pump.peakPrice - pump.startPrice;
-      const takeProfit = pump.peakPrice - (moveSize * tpReversion);
+
+      // TP below entry: price reverting down toward pre-pump levels
+      const pumpMove = pump.peakPrice - pump.startPrice;
+      const takeProfit = pump.peakPrice - (pumpMove * tpReversion);
+
+      // Validate: for shorts, TP must be below entry and SL must be above entry
+      if (takeProfit >= entryPrice) return null;
+      if (stopLoss <= entryPrice) return null;
 
       const notional = margin * leverage;
       const riskPerUnit = (stopLoss - entryPrice) / entryPrice;
@@ -84,6 +93,7 @@ export function simulateShort(
         const high = candles[j][2];
         const low = candles[j][3];
 
+        // Liquidation: price rose past liquidation price
         if (high >= liqPrice) {
           return {
             entryPrice,
@@ -102,8 +112,9 @@ export function simulateShort(
           };
         }
 
+        // Stop loss hit: price rose to SL (loss for short)
         if (high >= stopLoss) {
-          const pnlPct = -riskPerUnit;
+          const pnlPct = -(stopLoss - entryPrice) / entryPrice;
           return {
             entryPrice,
             entryTime: candles[i][0],
@@ -121,6 +132,7 @@ export function simulateShort(
           };
         }
 
+        // Take profit hit: price dropped to TP (win for short)
         if (low <= takeProfit) {
           const pnlPct = (entryPrice - takeProfit) / entryPrice;
           return {
@@ -141,6 +153,7 @@ export function simulateShort(
         }
       }
 
+      // Timeout: position expired without hitting SL or TP
       const lastCandle = candles[Math.min(i + 287, candles.length - 1)];
       const lastPrice = lastCandle[4];
       const pnlPct = (entryPrice - lastPrice) / entryPrice;
