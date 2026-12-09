@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, BookOpen, BarChart3, Brain, Plug, Settings, LogOut, X, Flag, HelpCircle, Library, Shield, Users, ChevronDown, ChevronRight, Bell, Link2, UserPlus } from 'lucide-react';
+import { LayoutDashboard, BookOpen, BarChart3, Brain, Plug, Settings, LogOut, X, Flag, HelpCircle, Library, Shield, Users, ChevronDown, ChevronRight, Bell, Link2, UserPlus, Radar } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useEffect, useState } from 'react';
 
@@ -174,6 +174,7 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
                   { href: '/dashboard/admin/referrals',    label: 'Referrals',     icon: Link2 },
                   { href: '/dashboard/admin/affiliates',   label: 'Affiliates',    icon: UserPlus },
                   { href: '/dashboard/admin/trades',       label: 'Trades',        icon: BarChart3 },
+                  { href: '/dashboard/admin/scanner',      label: 'Scanner',       icon: Radar },
                 ].map(item => {
                   const Icon   = item.icon;
                   const active = pathname === item.href || pathname.startsWith(item.href + '/');
