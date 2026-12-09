@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 export const runtime = 'edge';
 
 const BYBIT_API = 'https://api.bybit.com/v5/market';
-const ALLOWED = new Set(['instruments-info', 'kline']);
+const ALLOWED = new Set(['instruments-info', 'kline', 'tickers']);
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;

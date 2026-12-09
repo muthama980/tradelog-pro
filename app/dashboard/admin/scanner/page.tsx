@@ -186,29 +186,21 @@ export default function ScannerPage() {
     }));
   }
 
-  async function fetchUsdtPerps(): Promise<string[]> {
-    const symbols: string[] = [];
-    let cursor = '';
-    while (true) {
-      const params = new URLSearchParams({
-        endpoint: 'instruments-info',
-        category: 'linear',
-        limit: '1000',
-        ...(cursor ? { cursor } : {}),
-      });
-      const res = await fetch(`/api/admin/scanner/bybit?${params}`);
-      if (!res.ok) throw new Error(`Failed to fetch symbols: ${res.status}`);
-      const json = await res.json();
-      if (json.retCode !== 0) throw new Error(json.retMsg || 'Bybit API error');
-      for (const item of json.result?.list || []) {
-        if (item.quoteCoin === 'USDT' && item.status === 'Trading' && item.contractType === 'LinearPerpetual') {
-          symbols.push(item.symbol);
-        }
-      }
-      cursor = json.result?.nextPageCursor || '';
-      if (!cursor) break;
-    }
-    return symbols;
+  async function fetchActivePerps(): Promise<string[]> {
+    // 1. Fetch tickers to get 24h volume for every linear perp
+    const tickerRes = await fetch(`/api/admin/scanner/bybit?endpoint=tickers&category=linear`);
+    if (!tickerRes.ok) throw new Error(`Failed to fetch tickers: ${tickerRes.status}`);
+    const tickerJson = await tickerRes.json();
+    if (tickerJson.retCode !== 0) throw new Error(tickerJson.retMsg || 'Bybit tickers error');
+
+    // 2. Filter to USDT perps with >$500k 24h turnover, sorted by volume desc
+    const tickers = (tickerJson.result?.list || [])
+      .filter((t: any) => t.symbol.endsWith('USDT'))
+      .map((t: any) => ({ symbol: t.symbol, turnover: parseFloat(t.turnover24h) || 0 }))
+      .filter((t: any) => t.turnover > 500000)
+      .sort((a: any, b: any) => b.turnover - a.turnover);
+
+    return tickers.map((t: any) => t.symbol);
   }
 
   async function fetchKlines(symbol: string, since: number): Promise<number[][]> {
@@ -237,7 +229,7 @@ export default function ScannerPage() {
       }
       start = allCandles[allCandles.length - 1][0] + INTERVAL_MS;
       if (list.length < 1000) break;
-      await new Promise(r => setTimeout(r, 150));
+      await new Promise(r => setTimeout(r, 50));
     }
     return allCandles;
   }
@@ -245,11 +237,11 @@ export default function ScannerPage() {
   async function runBacktest() {
     setIsRunning(true);
     cancelledRef.current = false;
-    setProgress({ coinsProcessed: 0, totalCoins: 0, currentCoin: '', pumpsFound: 0, tradesSimulated: 0 });
+    setProgress({ coinsProcessed: 0, totalCoins: 0, currentCoin: 'Loading symbols...', pumpsFound: 0, tradesSimulated: 0 });
     setSummary(null);
 
     try {
-      const symbols = await fetchUsdtPerps();
+      const symbols = await fetchActivePerps();
       if (symbols.length === 0) throw new Error('No symbols found');
 
       const createRes = await fetch('/api/admin/scanner/backtest', {
@@ -265,25 +257,18 @@ export default function ScannerPage() {
       const since = Date.now() - settings.days * 24 * 60 * 60 * 1000;
       let totalPumpsFound = 0;
       let totalTradesSim = 0;
+      let processed = 0;
 
-      for (let i = 0; i < symbols.length; i++) {
-        if (cancelledRef.current) break;
-        const symbol = symbols[i];
+      const CONCURRENCY = 5;
 
-        setProgress({
-          coinsProcessed: i + 1,
-          totalCoins: symbols.length,
-          currentCoin: symbol,
-          pumpsFound: totalPumpsFound,
-          tradesSimulated: totalTradesSim,
-        });
-
+      async function processCoin(symbol: string) {
+        if (cancelledRef.current) return;
         try {
           const candles = await fetchKlines(symbol, since);
-          if (candles.length < 100) continue;
+          if (candles.length < 100) return;
 
           const pumps = detectPumps(candles, threshold);
-          if (pumps.length === 0) continue;
+          if (pumps.length === 0) return;
           totalPumpsFound += pumps.length;
 
           const results: any[] = [];
@@ -308,8 +293,27 @@ export default function ScannerPage() {
           });
         } catch (err) {
           console.error(`Error processing ${symbol}:`, err);
+        } finally {
+          processed++;
+          setProgress({
+            coinsProcessed: processed,
+            totalCoins: symbols.length,
+            currentCoin: symbol,
+            pumpsFound: totalPumpsFound,
+            tradesSimulated: totalTradesSim,
+          });
         }
       }
+
+      // Process coins with concurrency pool
+      let idx = 0;
+      async function worker() {
+        while (idx < symbols.length && !cancelledRef.current) {
+          const i = idx++;
+          await processCoin(symbols[i]);
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, symbols.length) }, () => worker()));
 
       await fetch('/api/admin/scanner/backtest', {
         method: 'POST', credentials: 'include',
