@@ -9,7 +9,6 @@ const nextConfig = {
   },
   experimental: {
     optimizeCss: true,
-    serverComponentsExternalPackages: ['ccxt'],
   },
   async headers() {
     return [

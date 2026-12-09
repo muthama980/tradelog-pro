@@ -11,6 +11,7 @@ import {
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend,
 } from 'recharts';
+import { detectPumps, simulateShort } from '@/lib/scanner';
 
 interface ScannerSettings {
   threshold: number;
@@ -185,65 +186,142 @@ export default function ScannerPage() {
     }));
   }
 
+  async function fetchUsdtPerps(): Promise<string[]> {
+    const symbols: string[] = [];
+    let cursor = '';
+    while (true) {
+      const params = new URLSearchParams({
+        endpoint: 'instruments-info',
+        category: 'linear',
+        limit: '1000',
+        ...(cursor ? { cursor } : {}),
+      });
+      const res = await fetch(`/api/admin/scanner/bybit?${params}`);
+      if (!res.ok) throw new Error(`Failed to fetch symbols: ${res.status}`);
+      const json = await res.json();
+      if (json.retCode !== 0) throw new Error(json.retMsg || 'Bybit API error');
+      for (const item of json.result?.list || []) {
+        if (item.quoteCoin === 'USDT' && item.status === 'Trading' && item.contractType === 'LinearPerpetual') {
+          symbols.push(item.symbol);
+        }
+      }
+      cursor = json.result?.nextPageCursor || '';
+      if (!cursor) break;
+    }
+    return symbols;
+  }
+
+  async function fetchKlines(symbol: string, since: number): Promise<number[][]> {
+    const INTERVAL_MS = 300000;
+    const allCandles: number[][] = [];
+    let start = since;
+    const now = Date.now();
+    while (start < now) {
+      const params = new URLSearchParams({
+        endpoint: 'kline',
+        category: 'linear',
+        symbol,
+        interval: '5',
+        start: String(start),
+        limit: '1000',
+      });
+      const res = await fetch(`/api/admin/scanner/bybit?${params}`);
+      if (!res.ok) break;
+      const json = await res.json();
+      if (json.retCode !== 0) break;
+      const list: string[][] = json.result?.list || [];
+      if (list.length === 0) break;
+      for (let j = list.length - 1; j >= 0; j--) {
+        const k = list[j];
+        allCandles.push([Number(k[0]), parseFloat(k[1]), parseFloat(k[2]), parseFloat(k[3]), parseFloat(k[4]), parseFloat(k[5])]);
+      }
+      start = allCandles[allCandles.length - 1][0] + INTERVAL_MS;
+      if (list.length < 1000) break;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    return allCandles;
+  }
+
   async function runBacktest() {
     setIsRunning(true);
     cancelledRef.current = false;
     setProgress({ coinsProcessed: 0, totalCoins: 0, currentCoin: '', pumpsFound: 0, tradesSimulated: 0 });
     setSummary(null);
 
-    let nextIndex: number | null = 0;
-    let currentRunId: string | null = null;
-    let totalPumps = 0;
-    let totalTrades = 0;
+    try {
+      const symbols = await fetchUsdtPerps();
+      if (symbols.length === 0) throw new Error('No symbols found');
 
-    while (nextIndex !== null && !cancelledRef.current) {
-      try {
-        const res: Response = await fetch('/api/admin/scanner/backtest', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            startIndex: nextIndex,
-            batchSize: 3,
-            runId: currentRunId,
-            threshold: settings.threshold / 100,
-            margins: settings.margins,
-            leverages: settings.leverages,
-            days: settings.days,
-          }),
-        });
+      const createRes = await fetch('/api/admin/scanner/backtest', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'create', totalCoins: symbols.length, settings }),
+      });
+      if (!createRes.ok) throw new Error('Failed to create run');
+      const { runId: newRunId } = await createRes.json();
+      setRunId(newRunId);
 
-        if (!res.ok) {
-          const errBody = await res.text();
-          console.error(`Backtest API error ${res.status}:`, errBody);
-          break;
-        }
-        const data: any = await res.json();
-        currentRunId = data.runId;
-        setRunId(data.runId);
-        nextIndex = data.nextIndex;
-        totalPumps += data.batchPumpsFound;
-        totalTrades += data.batchTradesSimulated;
+      const threshold = settings.threshold / 100;
+      const since = Date.now() - settings.days * 24 * 60 * 60 * 1000;
+      let totalPumpsFound = 0;
+      let totalTradesSim = 0;
+
+      for (let i = 0; i < symbols.length; i++) {
+        if (cancelledRef.current) break;
+        const symbol = symbols[i];
 
         setProgress({
-          coinsProcessed: data.coinsProcessed,
-          totalCoins: data.totalCoins,
-          currentCoin: '',
-          pumpsFound: totalPumps,
-          tradesSimulated: totalTrades,
+          coinsProcessed: i + 1,
+          totalCoins: symbols.length,
+          currentCoin: symbol,
+          pumpsFound: totalPumpsFound,
+          tradesSimulated: totalTradesSim,
         });
 
-        if (data.isComplete) break;
-      } catch (err) {
-        console.error('Backtest fetch error:', err);
-        break;
-      }
-    }
+        try {
+          const candles = await fetchKlines(symbol, since);
+          if (candles.length < 100) continue;
 
-    setIsRunning(false);
-    if (currentRunId) {
-      setRunId(currentRunId);
-      fetchResults(currentRunId);
+          const pumps = detectPumps(candles, threshold);
+          if (pumps.length === 0) continue;
+          totalPumpsFound += pumps.length;
+
+          const results: any[] = [];
+          for (const pump of pumps) {
+            const pumpTrades: any[] = [];
+            for (const margin of settings.margins) {
+              for (const lev of settings.leverages) {
+                const trade = simulateShort(candles, pump, margin, lev);
+                if (trade) {
+                  totalTradesSim++;
+                  pumpTrades.push(trade);
+                }
+              }
+            }
+            results.push({ pump, trades: pumpTrades });
+          }
+
+          await fetch('/api/admin/scanner/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ runId: newRunId, symbol, results }),
+          });
+        } catch (err) {
+          console.error(`Error processing ${symbol}:`, err);
+        }
+      }
+
+      await fetch('/api/admin/scanner/backtest', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'complete', runId: newRunId }),
+      });
+
+      fetchResults(newRunId);
+    } catch (err) {
+      console.error('Backtest error:', err);
+    } finally {
+      setIsRunning(false);
     }
   }
 
@@ -282,10 +360,11 @@ export default function ScannerPage() {
 
   async function clearResults() {
     if (!runId) return;
-    const supabaseAdmin = createClient();
-    await supabaseAdmin.from('scanner_trades').delete().eq('run_id', runId);
-    await supabaseAdmin.from('pump_events').delete().eq('run_id', runId);
-    await supabaseAdmin.from('scanner_runs').delete().eq('id', runId);
+    await fetch('/api/admin/scanner/backtest', {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', runId }),
+    });
     setSummary(null);
     setTrades([]);
     setByLeverage([]);
@@ -523,7 +602,7 @@ export default function ScannerPage() {
             />
           </div>
           <p className="text-sm text-text-muted">
-            Scanning... ({progress.coinsProcessed} of {progress.totalCoins} coins)
+            Scanning {progress.currentCoin ? <span className="text-accent">{progress.currentCoin}</span> : ''}... ({progress.coinsProcessed} of {progress.totalCoins} coins)
           </p>
           <p className="text-xs text-text-muted">
             Pumps found: <span className="text-text">{progress.pumpsFound}</span>
