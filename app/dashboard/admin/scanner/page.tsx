@@ -330,7 +330,6 @@ export default function ScannerPage() {
         body: JSON.stringify({ action: 'complete', runId: newRunId }),
       });
 
-      console.log('Backtest complete, fetching results for runId:', newRunId);
       await fetchResults(newRunId);
     } catch (err) {
       console.error('Backtest error:', err);
@@ -353,12 +352,8 @@ export default function ScannerPage() {
         sortDir,
       });
       const res = await fetch(`/api/admin/scanner/results?${params}`);
-      if (!res.ok) {
-        console.error('Results fetch failed:', res.status, await res.text());
-        return;
-      }
+      if (!res.ok) return;
       const data = await res.json();
-      console.log('Results received:', { trades: data.trades?.length, pumps: data.summary?.totalPumps, totalTrades: data.summary?.totalTrades });
       setSummary(data.summary);
       setByLeverage(data.byLeverage);
       setByMargin(data.byMargin);
