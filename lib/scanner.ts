@@ -239,10 +239,9 @@ export function simulateShort(
   pump: PumpEvent,
   margin: number,
   leverage: number,
-  pullbackEntry: number = 0.03,
-  slBuffer: number = 0.02,
-  rrTarget: '1:1' | '1:2' | 'reversion' = 'reversion',
-  tpReversion: number = 0.5
+  pullbackEntry: number = 0.02,
+  slPct: number = 1,
+  tpPct: number = 1,
 ): any | null {
   const peakIndex = pump.peakIndex;
   if (peakIndex == null || peakIndex >= candles.length - 1) return null;
@@ -252,23 +251,13 @@ export function simulateShort(
 
     if (pullbackFromPeak >= pullbackEntry) {
       const entryPrice = candles[i][4];
-      const stopLoss = pump.peakPrice * (1 + slBuffer);
-
-      let takeProfit: number;
-      const riskDistance = stopLoss - entryPrice;
-
-      if (rrTarget === '1:1') {
-        takeProfit = entryPrice - riskDistance;
-      } else if (rrTarget === '1:2') {
-        takeProfit = entryPrice - riskDistance * 2;
-      } else {
-        const pumpMove = pump.peakPrice - pump.startPrice;
-        takeProfit = pump.peakPrice - (pumpMove * tpReversion);
-      }
+      const stopLoss = entryPrice * (1 + slPct / 100);
+      const takeProfit = entryPrice * (1 - tpPct / 100);
 
       if (takeProfit >= entryPrice) return null;
       if (stopLoss <= entryPrice) return null;
 
+      const riskDistance = stopLoss - entryPrice;
       const tp1 = entryPrice - riskDistance;
       const tp2 = entryPrice - riskDistance * 2;
 
@@ -287,8 +276,6 @@ export function simulateShort(
             stopLoss, takeProfit, tp1, tp2,
             pnlPct: -(1 / leverage) * 0.95,
             pnlUsd: -margin * 0.95,
-            tp1Pnl: notional * (-(liqPrice - entryPrice) / entryPrice),
-            tp2Pnl: notional * (-(liqPrice - entryPrice) / entryPrice),
             margin, leverage, result: 'liquidated', rMultiple: -1,
             holdDuration: (candles[j][0] - candles[i][0]) / 60000,
           };
@@ -301,8 +288,6 @@ export function simulateShort(
             exitPrice: stopLoss, exitTime: candles[j][0],
             stopLoss, takeProfit, tp1, tp2,
             pnlPct, pnlUsd: notional * pnlPct,
-            tp1Pnl: notional * pnlPct,
-            tp2Pnl: notional * pnlPct,
             margin, leverage, result: 'loss', rMultiple: -1,
             holdDuration: (candles[j][0] - candles[i][0]) / 60000,
           };
@@ -310,15 +295,11 @@ export function simulateShort(
 
         if (low <= takeProfit) {
           const pnlPct = (entryPrice - takeProfit) / entryPrice;
-          const tp1PnlPct = tp1 >= takeProfit ? (entryPrice - tp1) / entryPrice : pnlPct;
-          const tp2PnlPct = tp2 >= 0 && tp2 < takeProfit ? (entryPrice - tp2) / entryPrice : pnlPct;
           return {
             entryPrice, entryTime: candles[i][0],
             exitPrice: takeProfit, exitTime: candles[j][0],
             stopLoss, takeProfit, tp1, tp2,
             pnlPct, pnlUsd: notional * pnlPct,
-            tp1Pnl: notional * tp1PnlPct,
-            tp2Pnl: notional * tp2PnlPct,
             margin, leverage, result: 'win',
             rMultiple: pnlPct / riskPerUnit,
             holdDuration: (candles[j][0] - candles[i][0]) / 60000,
@@ -334,8 +315,6 @@ export function simulateShort(
         exitPrice: lastPrice, exitTime: lastCandle[0],
         stopLoss, takeProfit, tp1, tp2,
         pnlPct, pnlUsd: notional * pnlPct,
-        tp1Pnl: notional * Math.min(pnlPct, (entryPrice - tp1) / entryPrice),
-        tp2Pnl: notional * Math.min(pnlPct, (entryPrice - tp2) / entryPrice),
         margin, leverage,
         result: pnlPct > 0 ? 'win' : 'loss',
         rMultiple: pnlPct / riskPerUnit,

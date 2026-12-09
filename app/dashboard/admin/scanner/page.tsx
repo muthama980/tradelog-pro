@@ -8,6 +8,7 @@ import {
   TrendingUp, Target, Skull, DollarSign, ChevronLeft, ChevronRight,
   ArrowUpDown, Search, X, CheckCircle, AlertTriangle, XCircle,
   Download, Square, RefreshCw, ExternalLink, Clock, Activity,
+  Briefcase, Filter, Award,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend,
@@ -20,6 +21,46 @@ import {
 } from '@/lib/scanner';
 import * as XLSX from 'xlsx';
 
+// ── Strategy Presets ──
+
+const STRATEGY_PRESETS: Record<string, {
+  label: string; description: string;
+  threshold?: number; pullbackEntry?: number; slPct?: number; tpPct?: number;
+  leverages?: number[]; margins?: string; maxCoins?: number;
+}> = {
+  scalp_1to1: {
+    label: 'Scalp 1:1', description: 'Short 1% down, SL 1% up. Quick in-and-out.',
+    threshold: 15, pullbackEntry: 2, slPct: 1, tpPct: 1,
+    leverages: [3, 5], margins: '100, 200, 300', maxCoins: 50,
+  },
+  scalp_1to2: {
+    label: 'Scalp 1:2', description: 'Short 2% down, SL 1% up. Better R:R.',
+    threshold: 15, pullbackEntry: 2, slPct: 1, tpPct: 2,
+    leverages: [3, 5], margins: '100, 200, 300',
+  },
+  scalp_aggressive: {
+    label: 'Aggressive Scalp', description: 'Short 2% down, SL 1.5% up. Higher leverage.',
+    threshold: 10, pullbackEntry: 1.5, slPct: 1.5, tpPct: 2,
+    leverages: [5, 10], margins: '50, 100, 200',
+  },
+  swing_fade: {
+    label: 'Swing Fade', description: 'Short 5% reversion, SL 3% up. Longer hold.',
+    threshold: 20, pullbackEntry: 3, slPct: 3, tpPct: 5,
+    leverages: [3, 5], margins: '200, 500',
+  },
+  prop_firm_5k: {
+    label: 'Prop Firm $5K', description: 'Sized for $5K One-step. Max margin $1,250. 1:1 R:R.',
+    threshold: 15, pullbackEntry: 2, slPct: 1, tpPct: 1,
+    leverages: [3, 5], margins: '200, 400, 600', maxCoins: 50,
+  },
+  prop_firm_5k_agg: {
+    label: 'Prop $5K Aggressive', description: 'Sized for $5K One-step. 1:2 R:R, higher leverage.',
+    threshold: 12, pullbackEntry: 1.5, slPct: 1, tpPct: 2,
+    leverages: [5, 8], margins: '200, 400', maxCoins: 50,
+  },
+  custom: { label: 'Custom', description: 'Set your own parameters.' },
+};
+
 // ── Types ──
 
 interface ScannerSettings {
@@ -28,12 +69,14 @@ interface ScannerSettings {
   margins: number[];
   leverages: number[];
   maxCoins: number;
-  stopLossBuffer: number;
-  takeProfitReversion: number;
+  slPct: number;
+  tpPct: number;
   pullbackEntry: number;
-  rrTarget: '1:1' | '1:2' | 'reversion';
   resistanceCheck: boolean;
   doublePumpOnly: boolean;
+  filteredOnly: boolean;
+  propFirmMode: boolean;
+  propFirmAccountSize: number;
 }
 
 interface Progress {
@@ -172,20 +215,23 @@ export default function ScannerPage() {
   const cancelledRef = useRef(false);
 
   const [checking, setChecking] = useState(true);
+  const [selectedPreset, setSelectedPreset] = useState('scalp_1to1');
   const [settings, setSettings] = useState<ScannerSettings>({
     threshold: 15,
     days: 7,
-    margins: [15, 25, 50],
-    leverages: [5, 10, 15, 20, 25],
-    maxCoins: 100,
-    stopLossBuffer: 2,
-    takeProfitReversion: 50,
-    pullbackEntry: 3,
-    rrTarget: '1:1',
+    margins: [100, 200, 300],
+    leverages: [3, 5],
+    maxCoins: 50,
+    slPct: 1,
+    tpPct: 1,
+    pullbackEntry: 2,
     resistanceCheck: false,
     doublePumpOnly: false,
+    filteredOnly: true,
+    propFirmMode: false,
+    propFirmAccountSize: 5000,
   });
-  const [marginInput, setMarginInput] = useState('15, 25, 50');
+  const [marginInput, setMarginInput] = useState('100, 200, 300');
   const [customLeverageInput, setCustomLeverageInput] = useState('');
 
   const [isRunning, setIsRunning] = useState(false);
@@ -276,12 +322,35 @@ export default function ScannerPage() {
   }
 
   function toggleLeverage(l: number) {
+    setSelectedPreset('custom');
     setSettings(s => ({
       ...s,
       leverages: s.leverages.includes(l)
         ? s.leverages.filter(v => v !== l)
         : [...s.leverages, l].sort((a, b) => a - b),
     }));
+  }
+
+  function updateSetting<K extends keyof ScannerSettings>(key: K, value: ScannerSettings[K]) {
+    setSelectedPreset('custom');
+    setSettings(s => ({ ...s, [key]: value }));
+  }
+
+  function applyPreset(key: string) {
+    setSelectedPreset(key);
+    if (key === 'custom') return;
+    const p = STRATEGY_PRESETS[key];
+    if (!p) return;
+    setSettings(s => ({
+      ...s,
+      ...(p.threshold != null && { threshold: p.threshold }),
+      ...(p.pullbackEntry != null && { pullbackEntry: p.pullbackEntry }),
+      ...(p.slPct != null && { slPct: p.slPct }),
+      ...(p.tpPct != null && { tpPct: p.tpPct }),
+      ...(p.leverages && { leverages: p.leverages }),
+      ...(p.maxCoins != null && { maxCoins: p.maxCoins }),
+    }));
+    if (p.margins) setMarginInput(p.margins);
   }
 
   async function fetchActivePerps(): Promise<string[]> {
@@ -344,10 +413,9 @@ export default function ScannerPage() {
     const metaMap = new Map<string, TradeMeta>();
     setTradeMetaMap(metaMap);
 
-    const slBuffer = settings.stopLossBuffer / 100;
-    const tpReversion = settings.takeProfitReversion / 100;
     const pullbackEntry = settings.pullbackEntry / 100;
-    const rrTarget = settings.rrTarget;
+    const slPct = settings.slPct;
+    const tpPct = settings.tpPct;
 
     // Track all trade metas for filtered stats
     const allMetas: { result: string; meta: TradeMeta }[] = [];
@@ -391,9 +459,13 @@ export default function ScannerPage() {
             const meta = analyzePump(candles, pump, coinHistory);
             coinHistory.push(pump);
 
-            // Apply filters
             if (settings.doublePumpOnly && !meta.isDoublePump) continue;
             if (settings.resistanceCheck && !meta.nearResistance) continue;
+            if (settings.filteredOnly) {
+              if (meta.macd15mTrend !== 'bullish_strong') continue;
+              if (!meta.nearResistance) continue;
+              if (!meta.candleQuality) continue;
+            }
 
             const tradeMeta: TradeMeta = {
               setupType: meta.isDoublePump ? 'double_pump' : 'single',
@@ -407,7 +479,7 @@ export default function ScannerPage() {
             const pumpTrades: any[] = [];
             for (const margin of margins) {
               for (const lev of leverages) {
-                const trade = simulateShort(candles, pump, margin, lev, pullbackEntry, slBuffer, rrTarget, tpReversion);
+                const trade = simulateShort(candles, pump, margin, lev, pullbackEntry, slPct, tpPct);
                 if (trade) {
                   totalTradesSim++;
                   pumpTrades.push(trade);
@@ -567,7 +639,10 @@ export default function ScannerPage() {
         ['Net P&L ($15/10x)', `$${data.summary.netPnl15x10.toFixed(2)}`],
         ['Verdict', v?.verdict || ''], ['Recommendation', v?.recommendation || ''],
         [''],
-        ['R:R Target', settings.rrTarget],
+        ['SL from Entry', `${settings.slPct}%`],
+        ['TP from Entry', `${settings.tpPct}%`],
+        ['R:R', `1:${(settings.tpPct / settings.slPct).toFixed(1)}`],
+        ['Filtered Only', settings.filteredOnly ? 'ON' : 'OFF'],
         ['Resistance Check', settings.resistanceCheck ? 'ON' : 'OFF'],
         ['Double Pump Only', settings.doublePumpOnly ? 'ON' : 'OFF'],
       ];
@@ -741,31 +816,29 @@ export default function ScannerPage() {
         coin.isSellerTrap = isSellerTrap(candles5m, peakIdx);
       }
 
-      // Trade plan
-      const slBuffer = settings.stopLossBuffer / 100;
-      if (coin.pullbackFromHigh >= 3 && !coin.isSellerTrap) {
+      if (coin.pullbackFromHigh >= settings.pullbackEntry && !coin.isSellerTrap) {
         const entry = coin.price;
-        const sl = coin.high24h * (1 + slBuffer);
+        const sl = entry * (1 + settings.slPct / 100);
+        const tp = entry * (1 - settings.tpPct / 100);
         const risk = sl - entry;
         coin.tradePlan = {
           entry, stopLoss: sl,
-          tp1: entry - risk,
+          tp1: tp,
           tp2: entry - risk * 2,
-          riskUsd: (15 * 10 * risk) / entry,
+          riskUsd: (settings.propFirmMode ? settings.propFirmAccountSize * 0.01 : (15 * 10 * risk) / entry),
         };
       }
 
-      // Signal type
       if (coin.isSellerTrap) {
         coin.signalType = 'trap';
       } else if (
-        coin.pullbackFromHigh >= 3 && coin.pullbackFromHigh <= 10 &&
+        coin.pullbackFromHigh >= settings.pullbackEntry && coin.pullbackFromHigh <= 10 &&
         coin.macd15m?.trend === 'bullish_strong' &&
         coin.macd5m?.trend !== 'bearish' &&
         coin.nearResistance
       ) {
         coin.signalType = 'short_now';
-      } else if (coin.pullbackFromHigh < 3) {
+      } else if (coin.pullbackFromHigh < settings.pullbackEntry) {
         coin.signalType = 'watch';
       } else if (coin.pullbackFromHigh > 10) {
         coin.signalType = 'fading';
@@ -907,22 +980,22 @@ export default function ScannerPage() {
 
   function getVerdict() {
     if (!summary || !byLeverage.length) return null;
-    const best = byLeverage.filter(l => l.liqRate < 15).sort((a, b) => b.winRate - a.winRate)[0];
+    const best = byLeverage.filter(l => l.liqRate < 10).sort((a, b) => b.winRate - a.winRate)[0];
     const bestMargin = byMargin.sort((a, b) => b.totalPnl - a.totalPnl)[0];
-    const netPnl = summary.netPnl15x10;
     const avgR = summary.avgR;
+    const wr = summary.winRate;
 
-    if (netPnl > 0 && avgR > 0.3 && best) {
+    if (wr > 55 && best && best.liqRate < 5) {
       return { verdict: 'Strategy is profitable', color: 'text-signal-green', bg: 'border-signal-green/30',
-        bestLeverage: best.leverage, bestMargin: bestMargin?.margin || 15, expectedPnl: best.avgPnl,
+        bestLeverage: best.leverage, bestMargin: bestMargin?.margin, expectedPnl: best.avgPnl,
         recommendation: 'Safe to trade with proper sizing', safe: true };
-    } else if (netPnl > 0 && avgR > 0) {
+    } else if (wr > 50 && avgR > 0) {
       return { verdict: 'Strategy is marginally profitable', color: 'text-amber-400', bg: 'border-amber-400/30',
-        bestLeverage: best?.leverage || byLeverage[0]?.leverage, bestMargin: bestMargin?.margin || 15,
+        bestLeverage: best?.leverage || byLeverage[0]?.leverage, bestMargin: bestMargin?.margin,
         expectedPnl: best?.avgPnl || summary.avgPnl, recommendation: 'Trade with caution — edge is thin', safe: false };
-    } else if (avgR > -0.2) {
+    } else if (wr > 40) {
       return { verdict: 'Strategy is breakeven', color: 'text-amber-400', bg: 'border-amber-400/30',
-        bestLeverage: best?.leverage || byLeverage[0]?.leverage, bestMargin: bestMargin?.margin || 15,
+        bestLeverage: best?.leverage || byLeverage[0]?.leverage, bestMargin: bestMargin?.margin,
         expectedPnl: best?.avgPnl || summary.avgPnl, recommendation: 'Not recommended — no clear edge', safe: false };
     } else {
       return { verdict: 'Strategy is NOT viable', color: 'text-signal-red', bg: 'border-signal-red/30',
@@ -965,6 +1038,26 @@ export default function ScannerPage() {
 
       {/* Control Panel */}
       <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-5">
+        {/* Strategy Preset */}
+        <div>
+          <label className="text-xs text-text-muted block mb-2">Strategy Preset</label>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(STRATEGY_PRESETS).map(([key, preset]) => (
+              <button key={key} onClick={() => applyPreset(key)} disabled={isRunning}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  selectedPreset === key
+                    ? 'bg-accent/20 text-accent border-accent/40'
+                    : 'bg-bg-elevated border-border text-text-muted hover:border-accent/30'
+                }`}>
+                {preset.label}
+              </button>
+            ))}
+          </div>
+          {selectedPreset !== 'custom' && (
+            <p className="text-xs text-text-muted mt-1.5">{STRATEGY_PRESETS[selectedPreset]?.description}</p>
+          )}
+        </div>
+
         <h2 className="font-semibold text-sm text-text">Settings</h2>
 
         {/* Row 1 */}
@@ -972,26 +1065,26 @@ export default function ScannerPage() {
           <div>
             <label className="text-xs text-text-muted block mb-1.5">Min pump % to detect</label>
             <div className="relative">
-              <input type="number" value={settings.threshold} onChange={e => setSettings(s => ({ ...s, threshold: Number(e.target.value) }))} className="form-input pr-8" disabled={isRunning} />
+              <input type="number" value={settings.threshold} onChange={e => updateSetting('threshold', Number(e.target.value))} className="form-input pr-8" disabled={isRunning} />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-text-muted">%</span>
             </div>
           </div>
           <div>
             <label className="text-xs text-text-muted block mb-1.5">Days of history to scan</label>
-            <input type="number" value={settings.days} onChange={e => setSettings(s => ({ ...s, days: Number(e.target.value) }))} className="form-input" disabled={isRunning} />
+            <input type="number" value={settings.days} onChange={e => updateSetting('days', Number(e.target.value))} className="form-input" disabled={isRunning} />
           </div>
           <div>
             <label className="text-xs text-text-muted block mb-1.5">Max coins to scan</label>
             <input type="number" min={10} max={500} value={settings.maxCoins}
-              onChange={e => setSettings(s => ({ ...s, maxCoins: Math.min(500, Math.max(10, Number(e.target.value))) }))} className="form-input" disabled={isRunning} />
+              onChange={e => updateSetting('maxCoins', Math.min(500, Math.max(10, Number(e.target.value))))} className="form-input" disabled={isRunning} />
           </div>
           <div>
             <label className="text-xs text-text-muted block mb-1.5">Margin levels ($)</label>
-            <input type="text" value={marginInput} onChange={e => setMarginInput(e.target.value)} placeholder="15, 25, 50" className="form-input" disabled={isRunning} />
+            <input type="text" value={marginInput} onChange={e => { setMarginInput(e.target.value); setSelectedPreset('custom'); }} placeholder="100, 200, 300" className="form-input" disabled={isRunning} />
           </div>
         </div>
 
-        {/* Row 2: leverage + R:R settings */}
+        {/* Row 2: leverage + SL/TP from entry */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-text-muted block mb-1.5">Leverage levels</label>
@@ -1009,62 +1102,75 @@ export default function ScannerPage() {
               <input type="text" value={customLeverageInput} onChange={e => setCustomLeverageInput(e.target.value)} placeholder="e.g. 30, 50" className="form-input text-xs py-1 w-32" disabled={isRunning} />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-4 gap-3">
             <div>
-              <label className="text-xs text-text-muted block mb-1.5">SL above peak (%)</label>
-              <input type="number" min={0.5} max={10} step={0.5} value={settings.stopLossBuffer}
-                onChange={e => setSettings(s => ({ ...s, stopLossBuffer: Number(e.target.value) }))} className="form-input" disabled={isRunning} />
+              <label className="text-xs text-text-muted block mb-1.5">SL from entry (%)</label>
+              <input type="number" min={0.5} max={10} step={0.5} value={settings.slPct}
+                onChange={e => updateSetting('slPct', Number(e.target.value))} className="form-input" disabled={isRunning} />
             </div>
             <div>
-              <label className="text-xs text-text-muted block mb-1.5">TP reversion (%)</label>
-              <input type="number" min={1} max={100} step={1} value={settings.takeProfitReversion}
-                onChange={e => setSettings(s => ({ ...s, takeProfitReversion: Number(e.target.value) }))} className="form-input" disabled={isRunning} />
+              <label className="text-xs text-text-muted block mb-1.5">TP from entry (%)</label>
+              <input type="number" min={0.5} max={10} step={0.5} value={settings.tpPct}
+                onChange={e => updateSetting('tpPct', Number(e.target.value))} className="form-input" disabled={isRunning} />
             </div>
             <div>
-              <label className="text-xs text-text-muted block mb-1.5">Entry pullback (%)</label>
-              <input type="number" min={1} max={15} step={0.5} value={settings.pullbackEntry}
-                onChange={e => setSettings(s => ({ ...s, pullbackEntry: Number(e.target.value) }))} className="form-input" disabled={isRunning} />
+              <label className="text-xs text-text-muted block mb-1.5">R:R</label>
+              <div className="form-input bg-bg-elevated text-accent font-semibold flex items-center">
+                1:{(settings.tpPct / settings.slPct).toFixed(1)}
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-text-muted block mb-1.5">Pullback from peak (%)</label>
+              <input type="number" min={0.5} max={15} step={0.5} value={settings.pullbackEntry}
+                onChange={e => updateSetting('pullbackEntry', Number(e.target.value))} className="form-input" disabled={isRunning} />
             </div>
           </div>
         </div>
 
-        {/* Row 3: R:R Target + Strategy Filters */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div>
-            <label className="text-xs text-text-muted block mb-1.5">R:R Target</label>
-            <div className="flex gap-1.5">
-              {(['1:1', '1:2', 'reversion'] as const).map(rr => (
-                <button key={rr} onClick={() => setSettings(s => ({ ...s, rrTarget: rr }))} disabled={isRunning}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
-                    settings.rrTarget === rr ? 'bg-accent/15 text-accent border-accent/40' : 'bg-bg border-border text-text-muted hover:border-border-strong'}`}>
-                  {rr === 'reversion' ? 'Reversion' : rr}
-                </button>
-              ))}
+        {/* Row 3: Filters */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <ToggleSetting label="Filtered Only (MACD+Res+Quality)" value={settings.filteredOnly}
+            onChange={() => setSettings(s => ({ ...s, filteredOnly: !s.filteredOnly }))} disabled={isRunning} />
+          <ToggleSetting label="Resistance Check" value={settings.resistanceCheck}
+            onChange={() => setSettings(s => ({ ...s, resistanceCheck: !s.resistanceCheck }))} disabled={isRunning} />
+          <ToggleSetting label="Double Pump Only" value={settings.doublePumpOnly}
+            onChange={() => setSettings(s => ({ ...s, doublePumpOnly: !s.doublePumpOnly }))} disabled={isRunning} />
+          <ToggleSetting label="Prop Firm Mode" value={settings.propFirmMode}
+            onChange={() => setSettings(s => ({ ...s, propFirmMode: !s.propFirmMode }))} disabled={isRunning} accent />
+        </div>
+
+        {/* Prop Firm Mode Details */}
+        {settings.propFirmMode && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Briefcase size={14} className="text-accent" />
+              <label className="text-xs text-text-muted">Account Size ($)</label>
+              <input type="number" min={1000} step={1000} value={settings.propFirmAccountSize}
+                onChange={e => updateSetting('propFirmAccountSize', Number(e.target.value))} className="form-input w-32 text-sm" disabled={isRunning} />
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3 bg-bg rounded-lg border border-border">
+              <div>
+                <span className="text-xs text-text-muted">Daily Loss Cap (4%)</span>
+                <p className="text-sm font-mono text-text">${(settings.propFirmAccountSize * 0.04).toFixed(0)}</p>
+              </div>
+              <div>
+                <span className="text-xs text-text-muted">Max Loss (8%)</span>
+                <p className="text-sm font-mono text-text">${(settings.propFirmAccountSize * 0.08).toFixed(0)}</p>
+              </div>
+              <div>
+                <span className="text-xs text-text-muted">Max Margin (25%)</span>
+                <p className="text-sm font-mono text-text">${(settings.propFirmAccountSize * 0.25).toFixed(0)}</p>
+              </div>
+              <div>
+                <span className="text-xs text-text-muted">Max Trades/Day</span>
+                <p className="text-sm font-mono text-text">
+                  {Math.floor((settings.propFirmAccountSize * 0.04) / (settings.propFirmAccountSize * 0.01))}
+                  <span className="text-xs text-text-muted ml-1">@ 1% risk</span>
+                </p>
+              </div>
             </div>
           </div>
-          <div>
-            <label className="text-xs text-text-muted block mb-1.5">Resistance Check</label>
-            <button onClick={() => setSettings(s => ({ ...s, resistanceCheck: !s.resistanceCheck }))} disabled={isRunning}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
-                settings.resistanceCheck ? 'bg-signal-green/15 text-signal-green border-signal-green/40' : 'bg-bg border-border text-text-muted'}`}>
-              <div className={`w-8 h-4 rounded-full relative transition-colors ${settings.resistanceCheck ? 'bg-signal-green' : 'bg-border'}`}>
-                <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-transform ${settings.resistanceCheck ? 'translate-x-4' : 'translate-x-0.5'}`} />
-              </div>
-              {settings.resistanceCheck ? 'ON (strict)' : 'OFF'}
-            </button>
-          </div>
-          <div>
-            <label className="text-xs text-text-muted block mb-1.5">Double Pump Only</label>
-            <button onClick={() => setSettings(s => ({ ...s, doublePumpOnly: !s.doublePumpOnly }))} disabled={isRunning}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
-                settings.doublePumpOnly ? 'bg-signal-green/15 text-signal-green border-signal-green/40' : 'bg-bg border-border text-text-muted'}`}>
-              <div className={`w-8 h-4 rounded-full relative transition-colors ${settings.doublePumpOnly ? 'bg-signal-green' : 'bg-border'}`}>
-                <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-transform ${settings.doublePumpOnly ? 'translate-x-4' : 'translate-x-0.5'}`} />
-              </div>
-              {settings.doublePumpOnly ? 'ON' : 'OFF'}
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* Action buttons */}
         <div className="flex gap-3 pt-2 flex-wrap">
@@ -1142,7 +1248,7 @@ export default function ScannerPage() {
             <StatCard icon={Skull} iconColor="text-signal-red" label="Liquidation Rate"
               value={`${summary.liqRate.toFixed(1)}%`} valueColor="text-signal-red" />
             <StatCard icon={DollarSign} iconColor={summary.netPnl15x10 >= 0 ? 'text-signal-green' : 'text-signal-red'}
-              label="Net P&L ($15, 10×)" value={`$${summary.netPnl15x10.toFixed(2)}`}
+              label={`Net P&L (ref)`} value={`$${summary.netPnl15x10.toFixed(2)}`}
               valueColor={summary.netPnl15x10 >= 0 ? 'text-signal-green' : 'text-signal-red'} />
           </div>
 
@@ -1162,6 +1268,127 @@ export default function ScannerPage() {
               </div>
             </div>
           )}
+
+          {/* Leverage Recommendation */}
+          {byLeverage.length > 0 && (() => {
+            const safeLevs = byLeverage.filter(l => l.liqRate < 10).sort((a, b) => b.winRate - a.winRate);
+            const bestLev = safeLevs[0];
+            const dangerLevs = byLeverage.filter(l => l.liqRate >= 40);
+            return bestLev ? (
+              <div className="bg-bg-surface border border-accent/30 rounded-xl p-5 flex items-start gap-4">
+                <Award size={24} className="text-accent flex-shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-sm text-text">Recommended Settings</h3>
+                  <p className="text-sm text-text">
+                    Best leverage: <span className="text-accent font-bold">{bestLev.leverage}×</span>{' '}
+                    ({bestLev.winRate.toFixed(1)}% win rate, {bestLev.liqRate.toFixed(1)}% liquidation)
+                  </p>
+                  {dangerLevs.length > 0 && (
+                    <p className="text-xs text-signal-red">
+                      Avoid: {dangerLevs.map(l => `${l.leverage}×`).join(', ')} ({dangerLevs[0].liqRate.toFixed(0)}%+ liquidation rate)
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : null;
+          })()}
+
+          {/* Prop Firm Position Sizing */}
+          {settings.propFirmMode && summary && byLeverage.length > 0 && (() => {
+            const acct = settings.propFirmAccountSize;
+            const riskPerTrade = acct * 0.01;
+            const slDist = settings.slPct / 100;
+            const notional = riskPerTrade / slDist;
+            const dailyCap = acct * 0.04;
+            const maxLossCap = acct * 0.08;
+            const rrRatio = settings.tpPct / settings.slPct;
+            const pnlOnWin = riskPerTrade * rrRatio;
+            const pnlOnLoss = riskPerTrade;
+            const wr = summary.winRate / 100;
+            const tradesPerDay = Math.floor(dailyCap / riskPerTrade);
+            const dailyEV = tradesPerDay * (wr * pnlOnWin - (1 - wr) * pnlOnLoss);
+            const daysToPassEval = dailyEV > 0 ? Math.ceil((acct * 0.1) / dailyEV) : Infinity;
+            const consLossDaily = Math.floor(dailyCap / pnlOnLoss);
+            const consLossMax = Math.floor(maxLossCap / pnlOnLoss);
+
+            return (
+              <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-4">
+                <h2 className="font-semibold text-sm text-text flex items-center gap-2"><Briefcase size={15} className="text-accent" />Prop Firm Analysis</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div className="bg-bg rounded-lg p-3 border border-border">
+                    <span className="text-xs text-text-muted block mb-1">Account</span>
+                    <span className="text-lg font-bold text-text">${acct.toLocaleString()}</span>
+                  </div>
+                  <div className="bg-bg rounded-lg p-3 border border-border">
+                    <span className="text-xs text-text-muted block mb-1">Risk/Trade (1%)</span>
+                    <span className="text-lg font-bold text-text">${riskPerTrade.toFixed(0)}</span>
+                  </div>
+                  <div className="bg-bg rounded-lg p-3 border border-border">
+                    <span className="text-xs text-text-muted block mb-1">Win P&L</span>
+                    <span className="text-lg font-bold text-signal-green">+${pnlOnWin.toFixed(0)}</span>
+                  </div>
+                  <div className="bg-bg rounded-lg p-3 border border-border">
+                    <span className="text-xs text-text-muted block mb-1">Loss P&L</span>
+                    <span className="text-lg font-bold text-signal-red">-${pnlOnLoss.toFixed(0)}</span>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-xs text-text-muted border-b border-border">
+                        <th className="pb-2 pr-4">Leverage</th><th className="pb-2 pr-4">Notional</th>
+                        <th className="pb-2 pr-4">Margin</th><th className="pb-2 pr-4">Fits Cap?</th>
+                        <th className="pb-2 pr-4">Win P&L</th><th className="pb-2">Loss P&L</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {byLeverage.map(row => {
+                        const margin = notional / row.leverage;
+                        const maxMargin = acct * 0.25;
+                        const fits = margin <= maxMargin;
+                        return (
+                          <tr key={row.leverage} className="border-b border-border/50">
+                            <td className="py-2 pr-4 font-medium text-text">{row.leverage}×</td>
+                            <td className="py-2 pr-4 text-text">${notional.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+                            <td className="py-2 pr-4 text-text">${margin.toFixed(0)}</td>
+                            <td className="py-2 pr-4">
+                              {fits ? <span className="text-signal-green font-semibold">✓</span> :
+                                <span className="text-signal-red font-semibold">✗ Over</span>}
+                            </td>
+                            <td className="py-2 pr-4 text-signal-green">+${pnlOnWin.toFixed(0)}</td>
+                            <td className="py-2 text-signal-red">-${pnlOnLoss.toFixed(0)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3 bg-bg rounded-lg border border-border text-sm">
+                  <div>
+                    <span className="text-xs text-text-muted">Expected Daily P&L</span>
+                    <p className={`font-bold ${dailyEV >= 0 ? 'text-signal-green' : 'text-signal-red'}`}>
+                      {dailyEV >= 0 ? '+' : ''}${dailyEV.toFixed(0)}
+                      <span className="text-xs text-text-muted font-normal ml-1">({tradesPerDay} trades)</span>
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-text-muted">Days to Pass Eval</span>
+                    <p className="font-bold text-text">{daysToPassEval === Infinity ? '∞' : `${daysToPassEval} days`}</p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-text-muted">Losses to Daily Cap</span>
+                    <p className="font-bold text-signal-red">{consLossDaily} consecutive</p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-text-muted">Losses to Max Loss</span>
+                    <p className="font-bold text-signal-red">{consLossMax} consecutive</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Results by Leverage */}
           {byLeverage.length > 0 && (
@@ -1479,19 +1706,19 @@ export default function ScannerPage() {
                                       <p className="text-text font-semibold">${coin.tradePlan.entry.toPrecision(5)}</p>
                                     </div>
                                     <div>
-                                      <span className="text-text-muted text-xs">Stop Loss:</span>
+                                      <span className="text-text-muted text-xs">SL (+{settings.slPct}%):</span>
                                       <p className="text-signal-red font-semibold">${coin.tradePlan.stopLoss.toPrecision(5)}</p>
                                     </div>
                                     <div>
-                                      <span className="text-text-muted text-xs">TP1 (1:1):</span>
+                                      <span className="text-text-muted text-xs">TP (-{settings.tpPct}%):</span>
                                       <p className="text-signal-green font-semibold">${coin.tradePlan.tp1.toPrecision(5)}</p>
                                     </div>
                                     <div>
-                                      <span className="text-text-muted text-xs">TP2 (1:2):</span>
-                                      <p className="text-signal-green font-semibold">${coin.tradePlan.tp2.toPrecision(5)}</p>
+                                      <span className="text-text-muted text-xs">R:R:</span>
+                                      <p className="text-accent font-semibold">1:{(settings.tpPct / settings.slPct).toFixed(1)}</p>
                                     </div>
                                     <div>
-                                      <span className="text-text-muted text-xs">Risk ($15/10×):</span>
+                                      <span className="text-text-muted text-xs">Risk/Trade:</span>
                                       <p className="text-signal-red font-semibold">${coin.tradePlan.riskUsd.toFixed(2)}</p>
                                     </div>
                                   </div>
@@ -1613,6 +1840,26 @@ function FilterStatCard({ label, winRate, trades, highlight }: {
       <span className="text-xs text-text-muted block mb-1">{label}</span>
       <span className={`text-lg font-bold ${winRate > 50 ? 'text-signal-green' : 'text-signal-red'}`}>{winRate.toFixed(1)}%</span>
       {trades != null && <span className="text-xs text-text-muted ml-2">({trades})</span>}
+    </div>
+  );
+}
+
+function ToggleSetting({ label, value, onChange, disabled, accent }: {
+  label: string; value: boolean; onChange: () => void; disabled?: boolean; accent?: boolean;
+}) {
+  const activeColor = accent ? 'bg-accent/15 text-accent border-accent/40' : 'bg-signal-green/15 text-signal-green border-signal-green/40';
+  const dotColor = accent ? 'bg-accent' : 'bg-signal-green';
+  return (
+    <div>
+      <label className="text-xs text-text-muted block mb-1.5">{label}</label>
+      <button onClick={onChange} disabled={disabled}
+        className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+          value ? activeColor : 'bg-bg border-border text-text-muted'}`}>
+        <div className={`w-8 h-4 rounded-full relative transition-colors ${value ? dotColor : 'bg-border'}`}>
+          <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-transform ${value ? 'translate-x-4' : 'translate-x-0.5'}`} />
+        </div>
+        {value ? 'ON' : 'OFF'}
+      </button>
     </div>
   );
 }

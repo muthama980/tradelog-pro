@@ -61,8 +61,12 @@ export async function GET(req: NextRequest) {
   const avgPnl = totalTrades > 0 ? trades.reduce((s, t) => s + (Number(t.pnl_pct) || 0), 0) / totalTrades : 0;
   const liqRate = totalTrades > 0 ? (liquidations / totalTrades) * 100 : 0;
 
-  const ref15x10 = trades.filter(t => Number(t.margin_used) === 15 && t.leverage === 10);
-  const netPnl15x10 = ref15x10.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0);
+  const refMargin = run?.settings?.margins?.[0] ?? 15;
+  const refLeverage = run?.settings?.leverages?.[0] ?? 10;
+  const ref15x10 = trades.filter(t => Number(t.margin_used) === refMargin && t.leverage === refLeverage);
+  const netPnl15x10 = ref15x10.length > 0
+    ? ref15x10.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0)
+    : trades.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0) / (trades.length > 0 ? trades.length / new Set(trades.map(t => `${t.margin_used}-${t.leverage}`)).size : 1);
 
   const leverageGroups: Record<number, typeof trades> = {};
   trades.forEach(t => {
@@ -123,7 +127,7 @@ export async function GET(req: NextRequest) {
 
   const topCoins = Object.entries(coinGroups)
     .map(([symbol, group]) => {
-      const ref = group.trades.filter(t => Number(t.margin_used) === 15 && t.leverage === 10);
+      const ref = group.trades.filter(t => Number(t.margin_used) === refMargin && t.leverage === refLeverage);
       const w = ref.length > 0 ? ref.filter(t => t.result === 'win').length : 0;
       return {
         symbol,
