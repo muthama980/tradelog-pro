@@ -7,6 +7,7 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
+    console.log('Backtest route hit');
     const supabase = createServerClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -148,8 +149,8 @@ export async function POST(request: Request) {
       isComplete,
       nextIndex: isComplete ? null : endIndex,
     });
-  } catch (error) {
-    console.error('Backtest error:', error);
-    return NextResponse.json({ error: 'Backtest failed' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Backtest error:', error?.message || error);
+    return NextResponse.json({ error: 'Backtest failed', detail: error?.message }, { status: 500 });
   }
 }

@@ -197,6 +197,7 @@ export default function ScannerPage() {
       try {
         const res: Response = await fetch('/api/admin/scanner/backtest', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             startIndex: nextIndex,
@@ -209,7 +210,11 @@ export default function ScannerPage() {
           }),
         });
 
-        if (!res.ok) break;
+        if (!res.ok) {
+          const errBody = await res.text();
+          console.error(`Backtest API error ${res.status}:`, errBody);
+          break;
+        }
         const data: any = await res.json();
         currentRunId = data.runId;
         setRunId(data.runId);
@@ -226,7 +231,8 @@ export default function ScannerPage() {
         });
 
         if (data.isComplete) break;
-      } catch {
+      } catch (err) {
+        console.error('Backtest fetch error:', err);
         break;
       }
     }

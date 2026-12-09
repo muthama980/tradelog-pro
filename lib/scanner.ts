@@ -1,11 +1,12 @@
 import ccxt from 'ccxt';
 
 export function createExchange() {
-  return new ccxt.bybit({
-    apiKey: process.env.BYBIT_API_KEY,
-    secret: process.env.BYBIT_API_SECRET,
-    options: { defaultType: 'swap' },
-  });
+  const opts: any = { options: { defaultType: 'swap' } };
+  if (process.env.BYBIT_API_KEY) {
+    opts.apiKey = process.env.BYBIT_API_KEY;
+    opts.secret = process.env.BYBIT_API_SECRET;
+  }
+  return new ccxt.bybit(opts);
 }
 
 export async function getAllUsdtPerps(exchange: any): Promise<string[]> {
