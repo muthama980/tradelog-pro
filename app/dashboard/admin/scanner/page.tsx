@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import {
   Radar, Play, Trash2, Bell, Loader2, Shield, Zap, BarChart3,
   TrendingUp, Target, Skull, DollarSign, ChevronLeft, ChevronRight,
-  ArrowUpDown, Search, X,
+  ArrowUpDown, Search, X, CheckCircle, AlertTriangle, XCircle,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend,
@@ -110,7 +110,7 @@ export default function ScannerPage() {
   const [checking, setChecking] = useState(true);
   const [settings, setSettings] = useState<ScannerSettings>({
     threshold: 15,
-    days: 30,
+    days: 7,
     margins: [15, 25, 50],
     leverages: [5, 10, 15, 20, 25],
   });
@@ -193,12 +193,17 @@ export default function ScannerPage() {
     const tickerJson = await tickerRes.json();
     if (tickerJson.retCode !== 0) throw new Error(tickerJson.retMsg || 'Bybit tickers error');
 
-    // 2. Filter to USDT perps with >$500k 24h turnover, sorted by volume desc
+    // 2. Filter to volatile USDT perps with >$1M turnover and >3% 24h change
     const tickers = (tickerJson.result?.list || [])
       .filter((t: any) => t.symbol.endsWith('USDT'))
-      .map((t: any) => ({ symbol: t.symbol, turnover: parseFloat(t.turnover24h) || 0 }))
-      .filter((t: any) => t.turnover > 500000)
-      .sort((a: any, b: any) => b.turnover - a.turnover);
+      .map((t: any) => ({
+        symbol: t.symbol,
+        turnover: parseFloat(t.turnover24h) || 0,
+        change: Math.abs(parseFloat(t.price24hPcnt) || 0) * 100,
+      }))
+      .filter((t: any) => t.turnover > 1000000 && t.change > 3)
+      .sort((a: any, b: any) => b.turnover - a.turnover)
+      .slice(0, 100);
 
     return tickers.map((t: any) => t.symbol);
   }
@@ -627,9 +632,18 @@ export default function ScannerPage() {
         <div className="space-y-6">
           {/* Verdict */}
           {verdict && (
-            <div className={`bg-bg-surface border ${verdict.bg} rounded-xl p-6`}>
-              <h2 className={`text-2xl font-bold ${verdict.color}`}>{verdict.verdict}</h2>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div className={`bg-bg-surface border-2 ${verdict.bg} rounded-xl p-6`}>
+              <div className="flex items-center gap-3 mb-3">
+                {verdict.safe ? (
+                  <CheckCircle size={28} className="text-signal-green" />
+                ) : verdict.color === 'text-amber-400' ? (
+                  <AlertTriangle size={28} className="text-amber-400" />
+                ) : (
+                  <XCircle size={28} className="text-signal-red" />
+                )}
+                <h2 className={`text-2xl font-bold ${verdict.color}`}>{verdict.verdict}</h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                 {verdict.bestLeverage && (
                   <div>
                     <span className="text-text-muted">Best leverage:</span>{' '}
