@@ -291,11 +291,15 @@ export default function ScannerPage() {
             results.push({ pump, trades: pumpTrades });
           }
 
-          await fetch('/api/admin/scanner/save', {
+          const saveRes = await fetch('/api/admin/scanner/save', {
             method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ runId: newRunId, symbol, results }),
           });
+          if (!saveRes.ok) {
+            const saveErr = await saveRes.text();
+            console.error(`Save failed for ${symbol}: ${saveRes.status}`, saveErr);
+          }
         } catch (err) {
           console.error(`Error processing ${symbol}:`, err);
         } finally {
@@ -326,7 +330,8 @@ export default function ScannerPage() {
         body: JSON.stringify({ action: 'complete', runId: newRunId }),
       });
 
-      fetchResults(newRunId);
+      console.log('Backtest complete, fetching results for runId:', newRunId);
+      await fetchResults(newRunId);
     } catch (err) {
       console.error('Backtest error:', err);
     } finally {
@@ -348,8 +353,12 @@ export default function ScannerPage() {
         sortDir,
       });
       const res = await fetch(`/api/admin/scanner/results?${params}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        console.error('Results fetch failed:', res.status, await res.text());
+        return;
+      }
       const data = await res.json();
+      console.log('Results received:', { trades: data.trades?.length, pumps: data.summary?.totalPumps, totalTrades: data.summary?.totalTrades });
       setSummary(data.summary);
       setByLeverage(data.byLeverage);
       setByMargin(data.byMargin);
