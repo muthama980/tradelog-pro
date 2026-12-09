@@ -4,22 +4,25 @@ import { createClient as createServerClient } from '@/lib/supabase/server';
 const BYBIT_API = 'https://api.bybit.com/v5/market';
 
 export async function GET(req: NextRequest) {
-  const supabase = createServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .single();
-  if (!profile?.is_admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-
-  const { searchParams } = new URL(req.url);
-  const threshold = parseFloat(searchParams.get('threshold') || '15');
-
   try {
-    const res = await fetch(`${BYBIT_API}/tickers?category=linear`);
+    const supabase = createServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', user.id)
+      .single();
+    if (!profile?.is_admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+    const { searchParams } = new URL(req.url);
+    const threshold = parseFloat(searchParams.get('threshold') || '15');
+
+    const res = await fetch(`${BYBIT_API}/tickers?category=linear`, {
+      headers: { 'Accept': 'application/json' },
+      next: { revalidate: 0 },
+    });
     if (!res.ok) throw new Error(`Bybit API error: ${res.status}`);
     const json = await res.json();
     if (json.retCode !== 0) throw new Error(json.retMsg || 'Bybit error');
@@ -29,7 +32,6 @@ export async function GET(req: NextRequest) {
 
     const pumping = usdtPairs
       .map((t: any) => {
-        const change24h = Math.abs(parseFloat(t.price24hPcnt) || 0) * 100;
         const price = parseFloat(t.lastPrice) || 0;
         const high24h = parseFloat(t.highPrice24h) || 0;
         const low24h = parseFloat(t.lowPrice24h) || 0;
@@ -57,7 +59,7 @@ export async function GET(req: NextRequest) {
       totalPairs: usdtPairs.length,
     });
   } catch (error: any) {
-    console.error('Live scanner error:', error);
+    console.error('Live scanner error:', error?.message || error);
     return NextResponse.json({ error: error?.message || 'Scanner failed' }, { status: 500 });
   }
 }

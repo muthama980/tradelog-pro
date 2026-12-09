@@ -562,18 +562,37 @@ export default function ScannerPage() {
   async function fetchLiveData() {
     try {
       setLiveError('');
-      const res = await fetch(`/api/admin/scanner/live?threshold=${settings.threshold}`, { credentials: 'include' });
-      if (!res.ok) throw new Error(`${res.status}`);
-      const data = await res.json();
+      const tickerRes = await fetch('/api/admin/scanner/bybit?endpoint=tickers&category=linear');
+      if (!tickerRes.ok) throw new Error(`Bybit fetch failed: ${tickerRes.status}`);
+      const tickerJson = await tickerRes.json();
+      if (tickerJson.retCode !== 0) throw new Error(tickerJson.retMsg || 'Bybit error');
+
+      const tickers = tickerJson.result?.list || [];
+      const usdtPairs = tickers.filter((t: any) => t.symbol.endsWith('USDT'));
+      const threshold = settings.threshold;
+
+      const pumping: LiveCoin[] = usdtPairs
+        .map((t: any) => {
+          const price = parseFloat(t.lastPrice) || 0;
+          const high24h = parseFloat(t.highPrice24h) || 0;
+          const low24h = parseFloat(t.lowPrice24h) || 0;
+          const volume24h = parseFloat(t.turnover24h) || 0;
+          const change24h = (parseFloat(t.price24hPcnt) || 0) * 100;
+          const pullbackFromHigh = high24h > 0 ? ((high24h - price) / high24h) * 100 : 0;
+          return { symbol: t.symbol, price, change24h, high24h, low24h, volume24h, nearHigh: high24h > 0 && price > high24h * 0.97, pullbackFromHigh };
+        })
+        .filter((t: LiveCoin) => t.change24h >= threshold && t.volume24h > 500000)
+        .sort((a: LiveCoin, b: LiveCoin) => b.change24h - a.change24h)
+        .slice(0, 50);
 
       if (prevLivePumpsRef.current.size > 0) {
-        const newPumps = data.pumping.filter((p: LiveCoin) => !prevLivePumpsRef.current.has(p.symbol));
+        const newPumps = pumping.filter(p => !prevLivePumpsRef.current.has(p.symbol));
         if (newPumps.length > 0) {
           playAlertSound();
           flashTitle(`${newPumps.length} new pump(s) detected!`);
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification('Pump Alert', {
-              body: newPumps.map((p: LiveCoin) => `${p.symbol}: +${p.change24h.toFixed(1)}%`).join('\n'),
+              body: newPumps.map(p => `${p.symbol}: +${p.change24h.toFixed(1)}%`).join('\n'),
             });
           }
           const { data: { user } } = await supabase.auth.getUser();
@@ -591,8 +610,8 @@ export default function ScannerPage() {
         }
       }
 
-      prevLivePumpsRef.current = new Set(data.pumping.map((p: LiveCoin) => p.symbol));
-      setLiveResults(data);
+      prevLivePumpsRef.current = new Set(pumping.map(p => p.symbol));
+      setLiveResults({ pumping, scannedAt: new Date().toISOString(), totalPairs: usdtPairs.length });
       setLiveCountdown(30);
     } catch (err: any) {
       setLiveError(err.message || 'Failed');
