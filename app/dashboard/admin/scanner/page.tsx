@@ -154,13 +154,16 @@ export default function ScannerPage() {
   }, []);
 
   const fetchAlerts = useCallback(async () => {
-    const { data } = await supabase
-      .from('scanner_alerts')
-      .select('*')
-      .order('sent_at', { ascending: false })
-      .limit(20);
-    if (data) setAlerts(data);
-  }, [supabase]);
+    try {
+      const res = await fetch('/api/admin/scanner/alerts', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setAlerts(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch alerts:', err);
+    }
+  }, []);
 
   useEffect(() => { fetchAlerts(); }, [fetchAlerts]);
 

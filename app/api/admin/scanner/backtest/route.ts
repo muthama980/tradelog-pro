@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createExchange, getAllUsdtPerps, fetchCandles, detectPumps, simulateShort } from '@/lib/scanner';
 
 export const maxDuration = 60;
+export const preferredRegion = 'sin1';
 
 export async function POST(request: Request) {
   try {
