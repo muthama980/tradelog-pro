@@ -207,7 +207,7 @@ interface FilteredStats {
   macdWeakTrades: number;
 }
 
-const ALL_LEVERAGES = [5, 10, 15, 20, 25];
+const ALL_LEVERAGES = [3, 5, 8, 10, 15, 20, 25];
 
 export default function ScannerPage() {
   const router = useRouter();
