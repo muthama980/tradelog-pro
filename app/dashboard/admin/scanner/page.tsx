@@ -1,23 +1,29 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import {
   Radar, Play, Trash2, Bell, Loader2, Shield, Zap, BarChart3,
   TrendingUp, Target, Skull, DollarSign, ChevronLeft, ChevronRight,
   ArrowUpDown, Search, X, CheckCircle, AlertTriangle, XCircle,
+  Download, Square, RefreshCw, ExternalLink, Clock,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend,
 } from 'recharts';
 import { detectPumps, simulateShort } from '@/lib/scanner';
+import * as XLSX from 'xlsx';
 
 interface ScannerSettings {
   threshold: number;
   days: number;
   margins: number[];
   leverages: number[];
+  maxCoins: number;
+  stopLossBuffer: number;
+  takeProfitReversion: number;
+  pullbackEntry: number;
 }
 
 interface Progress {
@@ -99,7 +105,17 @@ interface Alert {
   sent_at: string;
 }
 
-const ALL_MARGINS = [15, 25, 50];
+interface LiveCoin {
+  symbol: string;
+  price: number;
+  change24h: number;
+  high24h: number;
+  low24h: number;
+  volume24h: number;
+  nearHigh: boolean;
+  pullbackFromHigh: number;
+}
+
 const ALL_LEVERAGES = [5, 10, 15, 20, 25];
 
 export default function ScannerPage() {
@@ -113,7 +129,13 @@ export default function ScannerPage() {
     days: 7,
     margins: [15, 25, 50],
     leverages: [5, 10, 15, 20, 25],
+    maxCoins: 100,
+    stopLossBuffer: 2,
+    takeProfitReversion: 50,
+    pullbackEntry: 3,
   });
+  const [marginInput, setMarginInput] = useState('15, 25, 50');
+  const [customLeverageInput, setCustomLeverageInput] = useState('');
 
   const [isRunning, setIsRunning] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -127,6 +149,7 @@ export default function ScannerPage() {
   const [totalFiltered, setTotalFiltered] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [resultsLoading, setResultsLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const [page, setPage] = useState(1);
   const [resultFilter, setResultFilter] = useState('');
@@ -137,6 +160,16 @@ export default function ScannerPage() {
   const [sortDir, setSortDir] = useState('desc');
 
   const [alerts, setAlerts] = useState<Alert[]>([]);
+
+  // Live scanner state
+  const [isLiveRunning, setIsLiveRunning] = useState(false);
+  const [liveResults, setLiveResults] = useState<{ pumping: LiveCoin[]; scannedAt: string; totalPairs: number } | null>(null);
+  const [liveError, setLiveError] = useState('');
+  const liveIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [liveCountdown, setLiveCountdown] = useState(30);
+  const countdownRef = useRef<NodeJS.Timeout | null>(null);
+  const [expandedLiveCoin, setExpandedLiveCoin] = useState<string | null>(null);
+  const prevLivePumpsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -168,13 +201,27 @@ export default function ScannerPage() {
 
   useEffect(() => { fetchAlerts(); }, [fetchAlerts]);
 
-  function toggleMargin(m: number) {
-    setSettings(s => ({
-      ...s,
-      margins: s.margins.includes(m)
-        ? s.margins.filter(v => v !== m)
-        : [...s.margins, m].sort((a, b) => a - b),
-    }));
+  // Cleanup live scanner on unmount
+  useEffect(() => {
+    return () => {
+      if (liveIntervalRef.current) clearInterval(liveIntervalRef.current);
+      if (countdownRef.current) clearInterval(countdownRef.current);
+    };
+  }, []);
+
+  function parseMargins(): number[] {
+    return marginInput.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v > 0);
+  }
+
+  function getAllLeverages(): number[] {
+    const chipLevs = [...settings.leverages];
+    if (customLeverageInput.trim()) {
+      const custom = customLeverageInput.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v > 0);
+      for (const c of custom) {
+        if (!chipLevs.includes(c)) chipLevs.push(c);
+      }
+    }
+    return chipLevs.sort((a, b) => a - b);
   }
 
   function toggleLeverage(l: number) {
@@ -187,13 +234,11 @@ export default function ScannerPage() {
   }
 
   async function fetchActivePerps(): Promise<string[]> {
-    // 1. Fetch tickers to get 24h volume for every linear perp
     const tickerRes = await fetch(`/api/admin/scanner/bybit?endpoint=tickers&category=linear`);
     if (!tickerRes.ok) throw new Error(`Failed to fetch tickers: ${tickerRes.status}`);
     const tickerJson = await tickerRes.json();
     if (tickerJson.retCode !== 0) throw new Error(tickerJson.retMsg || 'Bybit tickers error');
 
-    // 2. Filter to volatile USDT perps with >$1M turnover and >3% 24h change
     const tickers = (tickerJson.result?.list || [])
       .filter((t: any) => t.symbol.endsWith('USDT'))
       .map((t: any) => ({
@@ -203,7 +248,7 @@ export default function ScannerPage() {
       }))
       .filter((t: any) => t.turnover > 1000000 && t.change > 3)
       .sort((a: any, b: any) => b.turnover - a.turnover)
-      .slice(0, 100);
+      .slice(0, settings.maxCoins);
 
     return tickers.map((t: any) => t.symbol);
   }
@@ -240,10 +285,18 @@ export default function ScannerPage() {
   }
 
   async function runBacktest() {
+    const margins = parseMargins();
+    const leverages = getAllLeverages();
+    if (margins.length === 0 || leverages.length === 0) return;
+
     setIsRunning(true);
     cancelledRef.current = false;
     setProgress({ coinsProcessed: 0, totalCoins: 0, currentCoin: 'Loading symbols...', pumpsFound: 0, tradesSimulated: 0 });
     setSummary(null);
+
+    const slBuffer = settings.stopLossBuffer / 100;
+    const tpReversion = settings.takeProfitReversion / 100;
+    const pullbackEntry = settings.pullbackEntry / 100;
 
     try {
       const symbols = await fetchActivePerps();
@@ -252,7 +305,7 @@ export default function ScannerPage() {
       const createRes = await fetch('/api/admin/scanner/backtest', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'create', totalCoins: symbols.length, settings }),
+        body: JSON.stringify({ action: 'create', totalCoins: symbols.length, settings: { ...settings, margins, leverages } }),
       });
       if (!createRes.ok) throw new Error('Failed to create run');
       const { runId: newRunId } = await createRes.json();
@@ -279,9 +332,9 @@ export default function ScannerPage() {
           const results: any[] = [];
           for (const pump of pumps) {
             const pumpTrades: any[] = [];
-            for (const margin of settings.margins) {
-              for (const lev of settings.leverages) {
-                const trade = simulateShort(candles, pump, margin, lev);
+            for (const margin of margins) {
+              for (const lev of leverages) {
+                const trade = simulateShort(candles, pump, margin, lev, pullbackEntry, slBuffer, tpReversion);
                 if (trade) {
                   totalTradesSim++;
                   pumpTrades.push(trade);
@@ -314,7 +367,6 @@ export default function ScannerPage() {
         }
       }
 
-      // Process coins with concurrency pool
       let idx = 0;
       async function worker() {
         while (idx < symbols.length && !cancelledRef.current) {
@@ -387,6 +439,73 @@ export default function ScannerPage() {
     setProgress(null);
   }
 
+  async function downloadResults() {
+    if (!runId || !summary) return;
+    setDownloading(true);
+    try {
+      const params = new URLSearchParams({ runId, all: 'true', sortBy: 'entry_time', sortDir: 'desc' });
+      const res = await fetch(`/api/admin/scanner/results?${params}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const allTrades: TradeRow[] = data.trades;
+
+      const wb = XLSX.utils.book_new();
+
+      const v = getVerdict();
+      const summaryData = [
+        ['Metric', 'Value'],
+        ['Total Pumps', data.summary.totalPumps],
+        ['Total Trades', data.summary.totalTrades],
+        ['Wins', data.summary.wins],
+        ['Losses', data.summary.losses],
+        ['Liquidations', data.summary.liquidations],
+        ['Win Rate', `${data.summary.winRate.toFixed(1)}%`],
+        ['Avg R-Multiple', data.summary.avgR.toFixed(2)],
+        ['Liquidation Rate', `${data.summary.liqRate.toFixed(1)}%`],
+        ['Net P&L ($15/10x)', `$${data.summary.netPnl15x10.toFixed(2)}`],
+        ['Verdict', v?.verdict || ''],
+        ['Recommendation', v?.safe ? 'Safe to trade' : 'Do not trade'],
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), 'Summary');
+
+      const tradesHeaders = ['Time', 'Coin', 'Entry', 'Stop', 'TP', 'Exit', 'P&L $', 'P&L %', 'R', 'Leverage', 'Margin', 'Result', 'Hold (min)'];
+      const tradesRows = allTrades.map((t: TradeRow) => [
+        new Date(t.entry_time).toLocaleString(),
+        t.symbol,
+        t.entry_price,
+        t.stop_loss,
+        t.take_profit,
+        t.exit_price,
+        Number(t.pnl_usd).toFixed(2),
+        `${Number(t.pnl_pct).toFixed(2)}%`,
+        Number(t.r_multiple).toFixed(2),
+        `${t.leverage}x`,
+        `$${Number(t.margin_used)}`,
+        t.result,
+        Math.round(Number(t.hold_duration_minutes)),
+      ]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([tradesHeaders, ...tradesRows]), 'All Trades');
+
+      const levHeaders = ['Leverage', 'Trades', 'Wins', 'Losses', 'Liquidated', 'Win Rate', 'Avg P&L', 'Avg R', 'Liq Rate'];
+      const levRows = data.byLeverage.map((r: LeverageRow) => [
+        `${r.leverage}x`, r.trades, r.wins, r.losses, r.liquidated,
+        `${r.winRate.toFixed(1)}%`, `${r.avgPnl.toFixed(2)}%`, r.avgR.toFixed(2), `${r.liqRate.toFixed(1)}%`,
+      ]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([levHeaders, ...levRows]), 'By Leverage');
+
+      const coinHeaders = ['Coin', 'Pumps', 'Trades', 'Win Rate', 'Total P&L', 'Avg Pump %', 'Avg Hold (min)'];
+      const coinRows = data.topCoins.map((r: CoinRow) => [
+        r.symbol, r.pumps, r.trades, `${r.winRate.toFixed(1)}%`,
+        `$${r.totalPnl.toFixed(2)}`, `${r.avgPumpPct.toFixed(1)}%`, Math.round(r.avgHoldTime),
+      ]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([coinHeaders, ...coinRows]), 'Top Coins');
+
+      XLSX.writeFile(wb, `scanner-results-${new Date().toISOString().split('T')[0]}.xlsx`);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   async function testAlert() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -436,6 +555,76 @@ export default function ScannerPage() {
       setSortBy(col);
       setSortDir('desc');
     }
+  }
+
+  // ── Live Scanner ──
+
+  async function fetchLiveData() {
+    try {
+      setLiveError('');
+      const res = await fetch(`/api/admin/scanner/live?threshold=${settings.threshold}`, { credentials: 'include' });
+      if (!res.ok) throw new Error(`${res.status}`);
+      const data = await res.json();
+
+      if (prevLivePumpsRef.current.size > 0) {
+        const newPumps = data.pumping.filter((p: LiveCoin) => !prevLivePumpsRef.current.has(p.symbol));
+        if (newPumps.length > 0) {
+          playAlertSound();
+          flashTitle(`${newPumps.length} new pump(s) detected!`);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Pump Alert', {
+              body: newPumps.map((p: LiveCoin) => `${p.symbol}: +${p.change24h.toFixed(1)}%`).join('\n'),
+            });
+          }
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            for (const pump of newPumps) {
+              await supabase.from('scanner_alerts').insert({
+                symbol: pump.symbol,
+                alert_type: pump.nearHigh ? 'near_high' : 'pump_detected',
+                message: `${pump.symbol} +${pump.change24h.toFixed(1)}% | Price: $${pump.price} | Vol: $${(pump.volume24h / 1000000).toFixed(1)}M`,
+                pump_pct: pump.change24h,
+                entry_price: pump.price,
+              });
+            }
+          }
+        }
+      }
+
+      prevLivePumpsRef.current = new Set(data.pumping.map((p: LiveCoin) => p.symbol));
+      setLiveResults(data);
+      setLiveCountdown(30);
+    } catch (err: any) {
+      setLiveError(err.message || 'Failed');
+    }
+  }
+
+  function startLiveScanner() {
+    setIsLiveRunning(true);
+    prevLivePumpsRef.current = new Set();
+    fetchLiveData();
+    liveIntervalRef.current = setInterval(fetchLiveData, 30000);
+    countdownRef.current = setInterval(() => {
+      setLiveCountdown(c => (c > 0 ? c - 1 : 30));
+    }, 1000);
+  }
+
+  function stopLiveScanner() {
+    setIsLiveRunning(false);
+    if (liveIntervalRef.current) { clearInterval(liveIntervalRef.current); liveIntervalRef.current = null; }
+    if (countdownRef.current) { clearInterval(countdownRef.current); countdownRef.current = null; }
+  }
+
+  function getLiveSignal(coin: LiveCoin): { label: string; color: string } {
+    if (coin.pullbackFromHigh < 3) return { label: 'Watch', color: 'text-amber-400' };
+    if (coin.pullbackFromHigh <= 5) return { label: 'Entry Zone', color: 'text-signal-green' };
+    return { label: 'Fading', color: 'text-accent' };
+  }
+
+  function getLiveFromHighBadge(coin: LiveCoin): { label: string; color: string } {
+    if (coin.pullbackFromHigh < 3) return { label: 'Near high', color: 'bg-signal-red/15 text-signal-red' };
+    if (coin.pullbackFromHigh <= 10) return { label: 'Pulling back', color: 'bg-amber-400/15 text-amber-400' };
+    return { label: 'Faded', color: 'bg-signal-green/15 text-signal-green' };
   }
 
   function getVerdict() {
@@ -497,6 +686,8 @@ export default function ScannerPage() {
     ? byLeverage.reduce((best, row, i) => (row.winRate > byLeverage[best].winRate && row.liqRate < 10) ? i : best, 0)
     : -1;
 
+  const liveEntryZones = liveResults?.pumping.filter(c => c.pullbackFromHigh >= 3 && c.pullbackFromHigh <= 5).length || 0;
+
   return (
     <div className="space-y-6 max-w-7xl">
       {/* Header */}
@@ -513,6 +704,8 @@ export default function ScannerPage() {
       {/* Control Panel */}
       <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-5">
         <h2 className="font-semibold text-sm text-text">Settings</h2>
+
+        {/* Row 1: threshold, days, maxCoins */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="text-xs text-text-muted block mb-1.5">Min pump % to detect</label>
@@ -538,27 +731,35 @@ export default function ScannerPage() {
             />
           </div>
           <div>
-            <label className="text-xs text-text-muted block mb-1.5">Margin levels</label>
-            <div className="flex gap-2">
-              {ALL_MARGINS.map(m => (
-                <button
-                  key={m}
-                  onClick={() => toggleMargin(m)}
-                  disabled={isRunning}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
-                    settings.margins.includes(m)
-                      ? 'bg-accent/15 text-accent border-accent/40'
-                      : 'bg-bg border-border text-text-muted hover:border-border-strong'
-                  }`}
-                >
-                  ${m}
-                </button>
-              ))}
-            </div>
+            <label className="text-xs text-text-muted block mb-1.5">Max coins to scan</label>
+            <input
+              type="number"
+              min={10}
+              max={500}
+              value={settings.maxCoins}
+              onChange={e => setSettings(s => ({ ...s, maxCoins: Math.min(500, Math.max(10, Number(e.target.value))) }))}
+              className="form-input"
+              disabled={isRunning}
+            />
           </div>
           <div>
+            <label className="text-xs text-text-muted block mb-1.5">Margin levels ($)</label>
+            <input
+              type="text"
+              value={marginInput}
+              onChange={e => setMarginInput(e.target.value)}
+              placeholder="15, 25, 50"
+              className="form-input"
+              disabled={isRunning}
+            />
+          </div>
+        </div>
+
+        {/* Row 2: leverage chips + custom, R:R settings */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
             <label className="text-xs text-text-muted block mb-1.5">Leverage levels</label>
-            <div className="flex gap-1.5 flex-wrap">
+            <div className="flex gap-1.5 flex-wrap mb-2">
               {ALL_LEVERAGES.map(l => (
                 <button
                   key={l}
@@ -574,17 +775,77 @@ export default function ScannerPage() {
                 </button>
               ))}
             </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-text-muted">Custom:</span>
+              <input
+                type="text"
+                value={customLeverageInput}
+                onChange={e => setCustomLeverageInput(e.target.value)}
+                placeholder="e.g. 30, 50"
+                className="form-input text-xs py-1 w-32"
+                disabled={isRunning}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="text-xs text-text-muted block mb-1.5">SL above peak (%)</label>
+              <input
+                type="number"
+                min={0.5}
+                max={10}
+                step={0.5}
+                value={settings.stopLossBuffer}
+                onChange={e => setSettings(s => ({ ...s, stopLossBuffer: Number(e.target.value) }))}
+                className="form-input"
+                disabled={isRunning}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-text-muted block mb-1.5">TP reversion (%)</label>
+              <input
+                type="number"
+                min={10}
+                max={100}
+                step={5}
+                value={settings.takeProfitReversion}
+                onChange={e => setSettings(s => ({ ...s, takeProfitReversion: Number(e.target.value) }))}
+                className="form-input"
+                disabled={isRunning}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-text-muted block mb-1.5">Entry pullback (%)</label>
+              <input
+                type="number"
+                min={1}
+                max={15}
+                step={0.5}
+                value={settings.pullbackEntry}
+                onChange={e => setSettings(s => ({ ...s, pullbackEntry: Number(e.target.value) }))}
+                className="form-input"
+                disabled={isRunning}
+              />
+            </div>
           </div>
         </div>
-        <div className="flex gap-3 pt-2">
+
+        {/* Action buttons */}
+        <div className="flex gap-3 pt-2 flex-wrap">
           <button
             onClick={runBacktest}
-            disabled={isRunning || settings.margins.length === 0 || settings.leverages.length === 0}
+            disabled={isRunning || parseMargins().length === 0 || getAllLeverages().length === 0}
             className="btn-primary gap-2 text-sm"
           >
             {isRunning ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
             {isRunning ? 'Running...' : 'Run Backtest'}
           </button>
+          {summary && runId && (
+            <button onClick={downloadResults} disabled={downloading} className="btn-secondary gap-2 text-sm">
+              {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+              {downloading ? 'Exporting...' : 'Download Results'}
+            </button>
+          )}
           <button onClick={clearResults} disabled={isRunning || !runId} className="btn-secondary gap-2 text-sm">
             <Trash2 size={14} />
             Clear Results
@@ -873,7 +1134,7 @@ export default function ScannerPage() {
                 className="form-input w-auto text-xs"
               >
                 <option value="">All Leverage</option>
-                {ALL_LEVERAGES.map(l => <option key={l} value={l}>{l}×</option>)}
+                {getAllLeverages().map(l => <option key={l} value={l}>{l}×</option>)}
               </select>
               <select
                 value={marginFilter}
@@ -881,7 +1142,7 @@ export default function ScannerPage() {
                 className="form-input w-auto text-xs"
               >
                 <option value="">All Margin</option>
-                {ALL_MARGINS.map(m => <option key={m} value={m}>${m}</option>)}
+                {parseMargins().map(m => <option key={m} value={m}>${m}</option>)}
               </select>
               {coinFilter && (
                 <button
@@ -994,21 +1255,175 @@ export default function ScannerPage() {
         </div>
       )}
 
-      {/* Live Scanner Placeholder */}
-      <div className="bg-bg-surface border border-border rounded-xl p-6">
-        <div className="flex items-center gap-3 mb-2">
-          <h2 className="font-semibold text-sm text-text">Real-Time Scanner</h2>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-accent/15 text-accent">
-            Coming Soon
-          </span>
+      {/* ── Live Scanner ── */}
+      <div className="bg-bg-surface border border-border rounded-xl p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <h2 className="font-semibold text-sm text-text">Real-Time Scanner</h2>
+            {isLiveRunning && (
+              <span className="flex items-center gap-1.5 text-xs text-signal-green">
+                <span className="w-2 h-2 rounded-full bg-signal-green animate-pulse" />
+                Scanning every 30s...
+              </span>
+            )}
+            {!isLiveRunning && (
+              <span className="flex items-center gap-1.5 text-xs text-text-muted">
+                <span className="w-2 h-2 rounded-full bg-text-muted" />
+                Stopped
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {isLiveRunning && (
+              <button onClick={() => fetchLiveData()} className="btn-secondary gap-1.5 text-xs py-1.5 px-3">
+                <RefreshCw size={12} />
+                Refresh Now
+              </button>
+            )}
+            {isLiveRunning ? (
+              <button onClick={stopLiveScanner} className="btn-secondary gap-1.5 text-xs py-1.5 px-3 text-signal-red border-signal-red/30 hover:bg-signal-red/10">
+                <Square size={12} />
+                Stop Scanner
+              </button>
+            ) : (
+              <button onClick={startLiveScanner} className="btn-primary gap-2 text-sm">
+                <Play size={14} />
+                Start Live Scanner
+              </button>
+            )}
+          </div>
         </div>
-        <p className="text-sm text-text-muted mb-4">
-          Phase 2 will add live WebSocket scanning with instant alerts when pumps are detected in real-time.
-        </p>
-        <button disabled className="btn-primary gap-2 text-sm opacity-50 cursor-not-allowed">
-          <Play size={14} />
-          Start Live Scanner
-        </button>
+
+        {liveError && (
+          <p className="text-xs text-signal-red">Error: {liveError}</p>
+        )}
+
+        {liveResults && (
+          <>
+            {/* Stats bar */}
+            <div className="flex items-center gap-6 text-xs text-text-muted">
+              <span>Pairs scanned: <span className="text-text font-medium">{liveResults.totalPairs}</span></span>
+              <span>Currently pumping: <span className="text-signal-green font-medium">{liveResults.pumping.length}</span></span>
+              <span>Entry zones: <span className="text-accent font-medium">{liveEntryZones}</span></span>
+              {isLiveRunning && (
+                <span className="flex items-center gap-1">
+                  <Clock size={11} />
+                  Next in {liveCountdown}s
+                </span>
+              )}
+            </div>
+
+            {/* Table */}
+            {liveResults.pumping.length === 0 ? (
+              <p className="text-sm text-text-muted py-4">No coins currently pumping above {settings.threshold}% threshold.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-text-muted border-b border-border">
+                      <th className="pb-2 pr-3 w-8">#</th>
+                      <th className="pb-2 pr-3">Coin</th>
+                      <th className="pb-2 pr-3">Price</th>
+                      <th className="pb-2 pr-3">24h Change</th>
+                      <th className="pb-2 pr-3">24h High</th>
+                      <th className="pb-2 pr-3">From High</th>
+                      <th className="pb-2 pr-3">Volume (24h)</th>
+                      <th className="pb-2">Signal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {liveResults.pumping.map((coin, i) => {
+                      const signal = getLiveSignal(coin);
+                      const fromHigh = getLiveFromHighBadge(coin);
+                      const isExpanded = expandedLiveCoin === coin.symbol;
+                      const margins = parseMargins();
+                      const levs = getAllLeverages();
+                      return (
+                        <Fragment key={coin.symbol}>
+                          <tr
+                            onClick={() => setExpandedLiveCoin(isExpanded ? null : coin.symbol)}
+                            className="border-b border-border/30 cursor-pointer hover:bg-bg-elevated/50 transition-colors"
+                          >
+                            <td className="py-2.5 pr-3 text-text-muted">{i + 1}</td>
+                            <td className="py-2.5 pr-3 font-medium text-accent">{coin.symbol}</td>
+                            <td className="py-2.5 pr-3 text-text tabular">${coin.price < 1 ? coin.price.toPrecision(4) : coin.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                            <td className="py-2.5 pr-3 font-medium text-signal-green tabular">+{coin.change24h.toFixed(1)}%</td>
+                            <td className="py-2.5 pr-3 text-text tabular">${coin.high24h < 1 ? coin.high24h.toPrecision(4) : coin.high24h.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                            <td className="py-2.5 pr-3">
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${fromHigh.color}`}>
+                                {fromHigh.label} ({coin.pullbackFromHigh.toFixed(1)}%)
+                              </span>
+                            </td>
+                            <td className="py-2.5 pr-3 text-text tabular">${(coin.volume24h / 1000000).toFixed(1)}M</td>
+                            <td className="py-2.5">
+                              <span className={`font-semibold ${signal.color}`}>{signal.label}</span>
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr className="border-b border-border/30">
+                              <td colSpan={8} className="py-4 px-4">
+                                <div className="bg-bg rounded-lg p-4 space-y-3">
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                      <span className="text-text-muted text-xs">Entry (current pullback):</span>
+                                      <p className="text-text font-semibold">${coin.price < 1 ? coin.price.toPrecision(4) : coin.price.toFixed(4)}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-text-muted text-xs">Stop (above 24h high + {settings.stopLossBuffer}%):</span>
+                                      <p className="text-signal-red font-semibold">${(coin.high24h * (1 + settings.stopLossBuffer / 100)).toFixed(4)}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-text-muted text-xs">Target ({settings.takeProfitReversion}% reversion):</span>
+                                      <p className="text-signal-green font-semibold">
+                                        ${(coin.high24h - (coin.high24h - coin.low24h) * (settings.takeProfitReversion / 100)).toFixed(4)}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <span className="text-text-muted text-xs block mb-1">Position sizes:</span>
+                                    <div className="flex flex-wrap gap-2">
+                                      {margins.slice(0, 5).map(m =>
+                                        levs.slice(0, 5).map(l => (
+                                          <span key={`${m}-${l}`} className="text-[10px] px-2 py-1 rounded bg-bg-elevated border border-border text-text-muted">
+                                            ${m}/{l}× = <span className="text-text font-medium">${(m * l).toLocaleString()}</span> notional
+                                          </span>
+                                        ))
+                                      )}
+                                    </div>
+                                  </div>
+                                  <a
+                                    href={`https://www.bybit.com/trade/usdt/${coin.symbol}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-xs text-accent hover:underline"
+                                  >
+                                    Open on Bybit <ExternalLink size={11} />
+                                  </a>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Last scanned */}
+            <p className="text-xs text-text-muted">
+              Last scan: {new Date(liveResults.scannedAt).toLocaleTimeString()}
+              {isLiveRunning && ` · Next in ${liveCountdown}s`}
+            </p>
+          </>
+        )}
+
+        {!liveResults && !isLiveRunning && (
+          <p className="text-sm text-text-muted">
+            Start the live scanner to monitor real-time pump activity across Bybit USDT perpetuals.
+          </p>
+        )}
       </div>
 
       {/* Notifications / Alerts */}
@@ -1070,3 +1485,4 @@ function StatCard({
     </div>
   );
 }
+

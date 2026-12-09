@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
   const runId = searchParams.get('runId');
   if (!runId) return NextResponse.json({ error: 'runId required' }, { status: 400 });
 
+  const fetchAll = searchParams.get('all') === 'true';
   const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
   const limit = 50;
   const resultFilter = searchParams.get('result') || '';
@@ -152,7 +153,7 @@ export async function GET(req: NextRequest) {
   });
 
   const totalFiltered = filteredTrades.length;
-  const paginatedTrades = filteredTrades.slice((page - 1) * limit, page * limit);
+  const paginatedTrades = fetchAll ? filteredTrades : filteredTrades.slice((page - 1) * limit, page * limit);
 
   return NextResponse.json({
     run,
