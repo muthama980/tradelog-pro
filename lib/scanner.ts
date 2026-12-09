@@ -1,7 +1,10 @@
 import ccxt from 'ccxt';
 
 export function createExchange() {
-  const opts: any = { options: { defaultType: 'swap' } };
+  const opts: any = {
+    hostname: 'bytick.com',
+    options: { defaultType: 'swap' },
+  };
   if (process.env.BYBIT_API_KEY) {
     opts.apiKey = process.env.BYBIT_API_KEY;
     opts.secret = process.env.BYBIT_API_SECRET;
