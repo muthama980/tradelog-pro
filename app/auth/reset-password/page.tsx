@@ -49,13 +49,13 @@ export default function ResetPasswordPage() {
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 mb-10">
-          <div className="w-8 h-8 bg-accent rounded-[4px] flex items-center justify-center">
+          <div className="w-8 h-8 bg-yellow rounded flex items-center justify-center">
             <span className="font-mono text-[11px] font-black text-bg tracking-[-0.05em]">TLP</span>
           </div>
-          <span className="font-bold text-base text-text">TradeLog<span className="text-accent">Pro</span></span>
+          <span className="font-semibold text-base text-text">TradeLog</span>
         </Link>
 
-        <div className="card rounded-xl p-8">
+        <div className="card rounded p-8">
 
           {/* Loading — checking session */}
           {!ready && !invalid && (

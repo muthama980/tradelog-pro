@@ -155,7 +155,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
             />
           </div>
 
-          <div className="text-center card rounded-xl p-8">
+          <div className="text-center card rounded p-8">
             <p className="font-bold text-lg text-text mb-2">Want this disciplined record-keeping in your own trading?</p>
             <p className="text-text-muted text-sm mb-6">Four days free. No credit card required.</p>
             <Link href="/signup" className="btn-primary">Begin 4-day trial</Link>

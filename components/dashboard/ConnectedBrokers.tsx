@@ -36,11 +36,11 @@ function maskAccount(account: string): string {
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; color: string; bg: string; Icon: typeof CheckCircle }> = {
-    connected: { label: 'Connected', color: '#22C55E', bg: 'rgba(34,197,94,0.1)', Icon: CheckCircle },
-    pending:   { label: 'Pending',   color: '#A1A1AA', bg: 'rgba(161,161,170,0.1)', Icon: Clock },
-    verified:  { label: 'Verified',  color: '#00D9FF', bg: 'rgba(0,217,255,0.1)', Icon: Wifi },
-    failed:    { label: 'Failed',    color: '#EF4444', bg: 'rgba(239,68,68,0.1)', Icon: AlertCircle },
-    disconnected: { label: 'Disconnected', color: '#71717A', bg: 'rgba(113,113,122,0.1)', Icon: WifiOff },
+    connected: { label: 'Connected', color: '#0ecb81', bg: 'rgba(14,203,129,0.1)', Icon: CheckCircle },
+    pending:   { label: 'Pending',   color: '#848e9c', bg: 'rgba(132,142,156,0.1)', Icon: Clock },
+    verified:  { label: 'Verified',  color: '#f0b90b', bg: 'rgba(240,185,11,0.1)', Icon: Wifi },
+    failed:    { label: 'Failed',    color: '#f6465d', bg: 'rgba(246,70,93,0.1)', Icon: AlertCircle },
+    disconnected: { label: 'Disconnected', color: '#5e6673', bg: 'rgba(94,102,115,0.1)', Icon: WifiOff },
   };
   const cfg = map[status] ?? map.pending;
   const { label, color, bg, Icon } = cfg;
@@ -61,10 +61,10 @@ export default function ConnectedBrokers({ connections, disconnecting, onDisconn
       <p className="mono-label mb-3">Connected Brokers</p>
       <div className="space-y-3">
         {connections.map(conn => (
-          <div key={conn.id} className="card rounded-xl p-4 flex items-center gap-4">
+          <div key={conn.id} className="card rounded p-4 flex items-center gap-4">
             {/* Broker icon */}
             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 font-mono font-black text-[10px] uppercase"
-              style={{ background: 'rgba(0,217,255,0.1)', border: '1px solid rgba(0,217,255,0.2)', color: '#00D9FF' }}>
+              style={{ background: 'rgba(240,185,11,0.1)', border: '1px solid rgba(240,185,11,0.2)', color: '#f0b90b' }}>
               {conn.broker_name.slice(0, 2)}
             </div>
 
@@ -73,7 +73,7 @@ export default function ConnectedBrokers({ connections, disconnecting, onDisconn
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-text text-sm">{conn.broker_name}</span>
                 <span className="font-mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded border text-text-muted"
-                  style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border)' }}>
+                  style={{ background: '#1a1f2a', borderColor: '#1e2329' }}>
                   {conn.platform}
                 </span>
                 <StatusBadge status={conn.status} />

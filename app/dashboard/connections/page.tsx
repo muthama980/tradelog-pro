@@ -341,7 +341,7 @@ export default function ConnectionsPage() {
     const result = syncResults[exchange];
 
     return (
-      <div key={i} className="card rounded-xl p-5 flex flex-col gap-4">
+      <div key={i} className="card rounded p-5 flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <div
             className="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs shrink-0"
@@ -423,12 +423,12 @@ export default function ConnectionsPage() {
         <button
           key={i}
           onClick={() => setBrokerModalOpen(true)}
-          className="card rounded-xl p-5 flex items-center gap-4 text-left transition-colors hover:border-border-strong"
-          style={{ borderColor: 'rgba(0,217,255,0.25)', background: 'rgba(0,217,255,0.03)' }}
+          className="card rounded p-5 flex items-center gap-4 text-left transition-colors hover:border-border-strong"
+          style={{ borderColor: 'rgba(240,185,11,0.25)', background: 'rgba(240,185,11,0.03)' }}
         >
           <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: 'rgba(0,217,255,0.1)', border: '1px solid rgba(0,217,255,0.25)' }}>
-            <Cable size={16} className="text-accent" />
+            style={{ background: 'rgba(240,185,11,0.1)', border: '1px solid rgba(240,185,11,0.25)' }}>
+            <Cable size={16} className="text-yellow" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -439,7 +439,7 @@ export default function ConnectionsPage() {
             </div>
             <div className="text-text-muted text-xs mt-0.5">{method.hint}</div>
           </div>
-          <ChevronRight size={15} className="text-accent shrink-0" />
+          <ChevronRight size={15} className="text-yellow shrink-0" />
         </button>
       );
     }
@@ -450,8 +450,8 @@ export default function ConnectionsPage() {
         <button
           key={i}
           onClick={() => selectCsvFormat(method.format)}
-          className={`card rounded-xl p-5 flex items-center gap-4 text-left transition-colors hover:border-border-strong ${
-            isSelected ? 'border-accent/50 bg-accent/5' : ''
+          className={`card rounded p-5 flex items-center gap-4 text-left transition-colors hover:border-border-strong ${
+            isSelected ? 'border-yellow/50 bg-yellow-bg' : ''
           }`}
         >
           <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-bg-elevated border border-border shrink-0">
@@ -462,7 +462,7 @@ export default function ConnectionsPage() {
             <div className="text-text-muted text-xs mt-0.5">{method.hint}</div>
           </div>
           {isSelected
-            ? <CheckCircle size={15} className="text-accent shrink-0" />
+            ? <CheckCircle size={15} className="text-yellow shrink-0" />
             : <ChevronRight size={15} className="text-text-muted shrink-0" />
           }
         </button>
@@ -471,7 +471,7 @@ export default function ConnectionsPage() {
 
     if (method.kind === 'coming-soon') {
       return (
-        <div key={i} className="card rounded-xl p-5 flex items-center gap-4 opacity-70">
+        <div key={i} className="card rounded p-5 flex items-center gap-4 opacity-70">
           <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-bg-elevated border border-border shrink-0">
             <Zap size={16} className="text-text-dim" />
           </div>
@@ -500,7 +500,7 @@ export default function ConnectionsPage() {
         <Link
           key={i}
           href="/dashboard/journal"
-          className="card rounded-xl p-5 flex items-center gap-4 hover:border-border-strong transition-colors"
+          className="card rounded p-5 flex items-center gap-4 hover:border-border-strong transition-colors"
         >
           <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-bg-elevated border border-border shrink-0">
             <FileText size={16} className="text-text-muted" />
@@ -540,16 +540,16 @@ export default function ConnectionsPage() {
               setSelectedMarket(prev => prev === market.id ? null : market.id);
               resetCsvFlow();
             }}
-            className={`card rounded-xl p-5 text-left transition-all hover:border-border-strong ${
-              selectedMarket === market.id ? 'border-accent/60 bg-accent/5' : ''
+            className={`card rounded p-5 text-left transition-all hover:border-border-strong ${
+              selectedMarket === market.id ? 'border-yellow/60 bg-yellow-bg' : ''
             }`}
           >
-            <div className="text-xl font-mono font-black text-accent mb-3">{market.symbol}</div>
+            <div className="text-xl font-mono font-black text-yellow mb-3">{market.symbol}</div>
             <div className="font-semibold text-text text-sm">{market.name}</div>
             <div className="text-text-muted text-xs mt-0.5">{market.description}</div>
             {selectedMarket === market.id && (
               <div className="mt-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-accent">Selected ↓</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-yellow">Selected ↓</span>
               </div>
             )}
           </button>
@@ -563,7 +563,7 @@ export default function ConnectionsPage() {
 
           {/* Note banner for non-crypto markets */}
           {currentMarket.note && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-bg-elevated border border-border mb-4">
+            <div className="flex items-start gap-3 p-4 rounded bg-bg-elevated border border-border mb-4">
               <Info size={15} className="text-text-muted shrink-0 mt-0.5" />
               <p className="text-text-muted text-sm">{currentMarket.note}</p>
             </div>
@@ -575,7 +575,7 @@ export default function ConnectionsPage() {
 
           {/* CSV upload zone */}
           {csvFormat && !previewTrades && !importResult && (
-            <div className="card rounded-xl p-6">
+            <div className="card rounded p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-sm font-medium text-text">Upload CSV</p>
                 <button onClick={resetCsvFlow} className="text-text-dim hover:text-text transition-colors">
@@ -594,8 +594,8 @@ export default function ConnectionsPage() {
                     onDragLeave={() => setDragOver(false)}
                     onDrop={e => { e.preventDefault(); setDragOver(false); handleFile(e.dataTransfer.files[0]); }}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors select-none ${
-                      dragOver ? 'border-accent bg-accent/5' : 'border-border hover:border-border-strong hover:bg-bg-elevated'
+                    className={`border-2 border-dashed rounded p-10 text-center cursor-pointer transition-colors select-none ${
+                      dragOver ? 'border-yellow bg-yellow-bg' : 'border-border hover:border-border-strong hover:bg-bg-elevated'
                     }`}
                   >
                     <input
@@ -622,7 +622,7 @@ export default function ConnectionsPage() {
 
           {/* Preview table */}
           {previewTrades && previewTrades.length > 0 && (
-            <div className="card rounded-xl overflow-hidden">
+            <div className="card rounded overflow-hidden">
               <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-4">
                 <div>
                   <p className="font-semibold text-text text-sm">
@@ -691,7 +691,7 @@ export default function ConnectionsPage() {
 
           {/* Import result */}
           {importResult && (
-            <div className="card rounded-xl p-6">
+            <div className="card rounded p-6">
               <div className="flex items-center gap-3 mb-2">
                 <CheckCircle size={18} className="text-signal-green shrink-0" />
                 <p className="font-semibold text-text">Import complete</p>
@@ -719,7 +719,7 @@ export default function ConnectionsPage() {
 
       {/* Notify toast */}
       {notifyToast && (
-        <div className="fixed bottom-6 right-6 z-50 card rounded-xl px-4 py-3 flex items-center gap-3 shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 card rounded px-4 py-3 flex items-center gap-3">
           <Bell size={14} className="text-accent shrink-0" />
           <p className="text-sm text-text">We&apos;ll let you know when this is ready.</p>
           <button onClick={() => setNotifyToast(false)} className="text-text-dim hover:text-text transition-colors ml-1">
@@ -742,7 +742,7 @@ export default function ConnectionsPage() {
       {/* Connect modal */}
       {connectingExchange && modalMeta && (
         <div className="fixed inset-0 z-50 bg-bg/80 backdrop-blur-sm flex items-start justify-center p-4 md:p-12 overflow-y-auto">
-          <div className="card rounded-xl w-full max-w-lg p-8 my-8 relative">
+          <div className="card rounded w-full max-w-lg p-8 my-8 relative">
             <button
               onClick={() => setConnectingExchange(null)}
               className="absolute top-5 right-5 text-text-dim hover:text-text transition"
@@ -763,7 +763,7 @@ export default function ConnectionsPage() {
               </div>
             </div>
 
-            <div className="mb-6 p-4 rounded-xl bg-bg-elevated border border-border">
+            <div className="mb-6 p-4 rounded bg-bg-elevated border border-border">
               <p className="font-mono text-[10px] uppercase tracking-widest text-text-muted mb-3">Setup Instructions</p>
               <ol className="space-y-2">
                 {modalMeta.instructions.map((step, i) => (
@@ -816,7 +816,7 @@ export default function ConnectionsPage() {
               </div>
             )}
 
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-accent/5 border border-accent/20 mb-5">
+            <div className="flex items-start gap-2 p-3 rounded bg-cyan-bg border border-accent/20 mb-5">
               <span className="text-accent text-lg leading-none shrink-0">🔒</span>
               <p className="text-accent text-xs leading-relaxed">
                 We only request <strong>read access</strong>. We cannot place trades, withdraw funds, or transfer assets from your account.

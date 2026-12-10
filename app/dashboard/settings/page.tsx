@@ -91,7 +91,7 @@ export default async function SettingsPage() {
 
 function Section({ icon: Icon, label, tone, children }: any) {
   return (
-    <section className={`card rounded-xl p-7 mb-5 ${tone === 'danger' ? 'border-signal-red/20' : ''}`}>
+    <section className={`card rounded p-7 mb-5 ${tone === 'danger' ? 'border-signal-red/20' : ''}`}>
       <div className="flex items-center gap-3 mb-6">
         <Icon className={tone === 'danger' ? 'text-signal-red' : 'text-accent'} size={17} strokeWidth={1.7} />
         <h2 className="font-bold text-lg text-text">{label}</h2>
@@ -120,14 +120,14 @@ function SettingsPlanBadge({ plan }: { plan: string }) {
   }
   if (plan === 'core') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full border border-accent/40 text-accent">
+      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-sm border border-yellow/40 text-yellow">
         CORE PLAN
       </span>
     );
   }
   if (plan === 'pro') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full bg-accent text-bg font-bold">
+      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-sm bg-yellow text-bg font-bold">
         <Star size={10} fill="currentColor" strokeWidth={0} />
         PRO PLAN
       </span>
@@ -135,8 +135,7 @@ function SettingsPlanBadge({ plan }: { plan: string }) {
   }
   if (plan === 'prop') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full text-bg font-bold"
-        style={{ background: 'linear-gradient(135deg, #00D9FF 0%, #0099CC 100%)' }}>
+      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-sm bg-yellow text-bg font-bold">
         <Trophy size={10} fill="currentColor" strokeWidth={0} />
         ELITE PLAN
       </span>

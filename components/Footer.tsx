@@ -8,10 +8,10 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-7 h-7 bg-accent rounded-[3px] flex items-center justify-center">
+              <div className="w-7 h-7 bg-yellow rounded flex items-center justify-center">
                 <span className="font-mono text-[9px] font-black text-bg tracking-[-0.05em]">TLP</span>
               </div>
-              <span className="font-bold text-base text-text">TradeLog<span className="text-accent">Pro</span></span>
+              <span className="font-bold text-base text-text">TradeLog</span>
             </div>
             <p className="text-sm text-text-muted max-w-sm leading-relaxed">
               The professional trading journal. Built for traders who treat the markets like a craft, not a casino.

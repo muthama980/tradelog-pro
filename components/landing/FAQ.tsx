@@ -48,7 +48,7 @@ export default function FAQ() {
           </h2>
         </div>
 
-        <div className="space-y-px border border-border rounded-xl overflow-hidden">
+        <div className="space-y-px border border-border rounded overflow-hidden">
           {FAQ_ITEMS.map((item, i) => (
             <div key={i} className="bg-bg-surface border-b border-border last:border-0">
               <button
@@ -56,7 +56,7 @@ export default function FAQ() {
                 className="w-full flex items-center justify-between p-5 md:p-6 text-left hover:bg-bg-elevated transition-colors"
               >
                 <span className="font-medium text-text pr-4">{item.q}</span>
-                <span className="shrink-0 w-8 h-8 border border-border rounded-lg flex items-center justify-center">
+                <span className="shrink-0 w-8 h-8 border border-border rounded flex items-center justify-center">
                   {open === i
                     ? <Minus size={14} className="text-accent" />
                     : <Plus size={14} className="text-text-dim" />

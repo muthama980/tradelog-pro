@@ -40,7 +40,7 @@ export default function CoachPage() {
               </h2>
             </div>
 
-            <div className="card rounded-xl overflow-hidden">
+            <div className="card rounded overflow-hidden">
               {/* Report header */}
               <div className="border-b border-border p-6 md:p-7 bg-bg-elevated">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -166,7 +166,7 @@ export default function CoachPage() {
         <section className="px-6 lg:px-10 mb-20">
           <div className="max-w-5xl mx-auto">
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="card rounded-xl p-8">
+              <div className="card rounded p-8">
                 <h3 className="font-bold text-xl text-text mb-6">
                   <span className="text-signal-green">What it does</span>
                 </h3>
@@ -187,7 +187,7 @@ export default function CoachPage() {
                 </ul>
               </div>
 
-              <div className="card rounded-xl p-8">
+              <div className="card rounded p-8">
                 <h3 className="font-bold text-xl text-text mb-6">
                   <span className="text-signal-red">What it doesn't do</span>
                 </h3>
@@ -213,7 +213,7 @@ export default function CoachPage() {
 
         {/* Final CTA */}
         <section className="px-6 lg:px-10">
-          <div className="max-w-3xl mx-auto text-center card rounded-xl p-10">
+          <div className="max-w-3xl mx-auto text-center card rounded p-10">
             <p className="font-bold text-2xl text-text mb-2">
               The most expensive thing in trading isn't a wrong trade.
             </p>

@@ -20,17 +20,17 @@ export default function PlaybookEquityChart({
       <AreaChart data={equity} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
         <defs>
           <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%"  stopColor="#00D9FF" stopOpacity={0.15} />
-            <stop offset="95%" stopColor="#00D9FF" stopOpacity={0} />
+            <stop offset="5%"  stopColor="#0ecb81" stopOpacity={0.15} />
+            <stop offset="95%" stopColor="#0ecb81" stopOpacity={0} />
           </linearGradient>
         </defs>
         <XAxis
           dataKey="i"
-          tick={{ fill: tickColor, fontSize: 12, fontFamily: 'var(--font-geist-mono)' }}
+          tick={{ fill: tickColor, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}
           axisLine={{ stroke: axisStroke }} tickLine={false}
         />
         <YAxis
-          tick={{ fill: tickColor, fontSize: 12, fontFamily: 'var(--font-geist-mono)' }}
+          tick={{ fill: tickColor, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}
           axisLine={{ stroke: axisStroke }} tickLine={false}
           tickFormatter={v => `$${v}`} width={60}
         />
@@ -39,7 +39,7 @@ export default function PlaybookEquityChart({
             background: tooltipBg,
             border: `1px solid ${tooltipBorder}`,
             borderRadius: 8,
-            fontFamily: 'var(--font-geist-mono)',
+            fontFamily: "'JetBrains Mono', monospace",
             fontSize: 12,
             color: tooltipText,
           }}
@@ -50,7 +50,7 @@ export default function PlaybookEquityChart({
         />
         <Area
           type="monotone" dataKey="pnl"
-          stroke="#00D9FF" fill="url(#eqGrad)"
+          stroke="#0ecb81" fill="url(#eqGrad)"
           strokeWidth={1.5} dot={false}
         />
       </AreaChart>

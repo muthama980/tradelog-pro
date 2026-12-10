@@ -178,7 +178,7 @@ export default function ChatBot() {
         aria-hidden={!isOpen}
         className={[
           'fixed z-[51] flex flex-col overflow-hidden',
-          'bg-bg-surface border border-border shadow-2xl',
+          'bg-bg-surface border border-border',
           'transition-all duration-200',
           isOpen
             ? 'opacity-100 scale-100 pointer-events-auto'
@@ -186,7 +186,7 @@ export default function ChatBot() {
           // Mobile: full screen
           'inset-0 rounded-none',
           // Desktop: floating panel
-          'sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[380px] sm:max-h-[520px] sm:rounded-xl sm:origin-bottom-right',
+          'sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[380px] sm:max-h-[520px] sm:rounded sm:origin-bottom-right',
         ].join(' ')}
       >
         {/* Header */}
@@ -281,9 +281,9 @@ export default function ChatBot() {
         aria-label={isOpen ? 'Close support chat' : 'Open support chat'}
         className={[
           'fixed bottom-6 right-6 z-50',
-          'w-14 h-14 rounded-full bg-accent text-bg',
+          'w-14 h-14 rounded-full bg-yellow text-bg',
           'flex items-center justify-center',
-          'shadow-lg hover:scale-110 active:scale-95 transition-all duration-200',
+          'hover:scale-110 active:scale-95 transition-all duration-200',
           showPulse && !isOpen ? 'animate-pulse-cyan' : '',
           isOpen ? 'max-sm:hidden' : '',
         ].filter(Boolean).join(' ')}

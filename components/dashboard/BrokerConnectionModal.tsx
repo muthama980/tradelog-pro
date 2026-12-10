@@ -121,8 +121,8 @@ export default function BrokerConnectionModal({ onClose, onConnected }: Props) {
       <ModalShell onClose={onClose}>
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
-            style={{ background: 'rgba(0,217,255,0.1)', border: '1px solid rgba(0,217,255,0.3)' }}>
-            <CheckCircle size={26} className="text-accent" />
+            style={{ background: 'rgba(14,203,129,0.1)', border: '1px solid rgba(14,203,129,0.3)' }}>
+            <CheckCircle size={26} className="text-signal-green" />
           </div>
           <h2 className="text-xl font-bold text-text mb-2">Broker connected!</h2>
           <p className="text-text-muted text-sm">Trade sync coming soon.</p>
@@ -151,12 +151,12 @@ export default function BrokerConnectionModal({ onClose, onConnected }: Props) {
               <button
                 key={id}
                 onClick={() => handleBrokerSelect(id)}
-                className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-all text-left ${
+                className={`px-3 py-2.5 rounded border text-sm font-medium transition-all text-left ${
                   isSelected
-                    ? 'border-accent/60 bg-accent/8 text-text'
+                    ? 'border-yellow/60 text-text'
                     : 'border-border hover:border-border-strong text-text-muted hover:text-text'
                 }`}
-                style={isSelected ? { background: 'rgba(0,217,255,0.06)' } : undefined}
+                style={isSelected ? { background: 'rgba(240,185,11,0.06)' } : undefined}
               >
                 {b.name}
               </button>
@@ -199,7 +199,7 @@ export default function BrokerConnectionModal({ onClose, onConnected }: Props) {
                         ? 'text-[#0A0A0B]'
                         : 'text-text-muted hover:text-text disabled:opacity-40 disabled:cursor-not-allowed'
                     }`}
-                    style={platform === p ? { background: '#00D9FF' } : undefined}
+                    style={platform === p ? { background: '#f0b90b' } : undefined}
                   >
                     {p}
                   </button>
@@ -269,8 +269,8 @@ export default function BrokerConnectionModal({ onClose, onConnected }: Props) {
                     <ChevronDown size={14} className={`shrink-0 transition-transform ${serverDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {serverDropdownOpen && (
-                    <div className="absolute z-20 top-full left-0 right-0 mt-1 rounded-lg border border-border overflow-hidden shadow-xl"
-                      style={{ background: 'var(--bg-surface)' }}>
+                    <div className="absolute z-20 top-full left-0 right-0 mt-1 rounded-lg border border-border overflow-hidden"
+                      style={{ background: '#12161c' }}>
                       {knownServers.map(s => (
                         <button
                           key={s}
@@ -321,9 +321,9 @@ export default function BrokerConnectionModal({ onClose, onConnected }: Props) {
       {/* Privacy notice */}
       {selectedBroker && (
         <div className="flex items-start gap-2 p-3 rounded-lg mb-5"
-          style={{ background: 'rgba(0,217,255,0.05)', border: '1px solid rgba(0,217,255,0.15)' }}>
-          <span className="text-accent text-base leading-none shrink-0 mt-0.5">🔒</span>
-          <p className="text-accent text-xs leading-relaxed">
+          style={{ background: 'rgba(46,170,220,0.05)', border: '1px solid rgba(46,170,220,0.15)' }}>
+          <span className="text-cyan text-base leading-none shrink-0 mt-0.5">🔒</span>
+          <p className="text-cyan text-xs leading-relaxed">
             Your password is used once to verify the account and is <strong>never stored</strong>.
             Only connection metadata (account number, server) is saved.
           </p>
@@ -341,7 +341,7 @@ export default function BrokerConnectionModal({ onClose, onConnected }: Props) {
             onClick={handleVerify}
             disabled={!canVerify || verifying}
             className="btn-secondary flex-1 justify-center text-sm disabled:opacity-40"
-            style={canVerify && !verifying ? { borderColor: 'rgba(0,217,255,0.45)', color: 'var(--accent)' } : undefined}
+            style={canVerify && !verifying ? { borderColor: 'rgba(240,185,11,0.45)', color: '#f0b90b' } : undefined}
           >
             {verifying
               ? <><Loader2 size={13} className="mr-1.5 animate-spin" /> Verifying…</>
@@ -377,7 +377,7 @@ function ModalShell({ children, onClose }: { children: React.ReactNode; onClose:
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 md:p-12 overflow-y-auto"
       style={{ background: 'rgba(10,10,11,0.8)', backdropFilter: 'blur(4px)' }}>
-      <div className="card rounded-xl w-full max-w-lg p-7 my-8 relative">
+      <div className="card rounded w-full max-w-lg p-7 my-8 relative">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-text-dim hover:text-text transition-colors"

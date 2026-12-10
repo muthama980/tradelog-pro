@@ -125,13 +125,13 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 mb-10">
-          <div className="w-8 h-8 bg-accent rounded-[4px] flex items-center justify-center">
+          <div className="w-8 h-8 bg-yellow rounded flex items-center justify-center">
             <span className="font-mono text-[11px] font-black text-bg tracking-[-0.05em]">TLP</span>
           </div>
-          <span className="font-bold text-base text-text">TradeLog<span className="text-accent">Pro</span></span>
+          <span className="font-semibold text-base text-text">TradeLog</span>
         </Link>
 
-        <div className="card rounded-xl p-8">
+        <div className="card rounded p-8">
 
           {/* ── Forgot password sent ─────────────────────────────────────── */}
           {view === 'forgot-sent' && (
@@ -143,7 +143,7 @@ export default function LoginPage() {
               <p className="text-text-muted text-sm mb-1">
                 We sent a password reset link to
               </p>
-              <p className="font-mono text-sm text-accent mb-6">{resetEmail}</p>
+              <p className="font-mono text-sm text-yellow mb-6">{resetEmail}</p>
               <p className="text-text-dim text-xs mb-7">
                 Click the link in that email to set a new password. It expires in 1 hour.
               </p>
@@ -205,7 +205,7 @@ export default function LoginPage() {
               <h2 className="font-bold text-2xl text-text mb-1">Sign in</h2>
               <p className="text-text-muted text-sm mb-7">
                 New here?{' '}
-                <Link href="/signup" className="text-accent hover:text-accent-glow underline-offset-4 hover:underline transition">
+                <Link href="/signup" className="text-accent hover:text-text underline-offset-4 hover:underline transition">
                   Start your free trial →
                 </Link>
               </p>
@@ -278,7 +278,7 @@ export default function LoginPage() {
                     id="remember-me"
                     checked={rememberMe}
                     onChange={(e) => handleRememberChange(e.target.checked)}
-                    className="w-4 h-4 rounded cursor-pointer accent-[#00D9FF]"
+                    className="w-4 h-4 rounded cursor-pointer accent-[#f0b90b]"
                   />
                   <label htmlFor="remember-me" className="text-sm text-text-muted cursor-pointer select-none">
                     Keep me signed in

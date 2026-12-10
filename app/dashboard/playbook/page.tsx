@@ -272,9 +272,9 @@ export default function PlaybookPage() {
   const axisStroke   = isLight ? '#D4D4D8' : '#27272A';
   const tickColor    = isLight ? '#52525B' : '#A1A1AA';
   const tooltipBg    = isLight ? '#FFFFFF' : '#0A0A0B';
-  const tooltipBorder = isLight ? '#E4E4E7' : '#00D9FF';
+  const tooltipBorder = isLight ? '#E4E4E7' : '#2eaadc';
   const tooltipText  = isLight ? '#09090B' : '#FAFAFA';
-  const tooltipLbl   = isLight ? '#52525B' : '#00D9FF';
+  const tooltipLbl   = isLight ? '#52525B' : '#2eaadc';
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -283,7 +283,7 @@ export default function PlaybookPage() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono tracking-wide">
+        <div className="fixed bottom-6 right-6 z-50 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg font-mono tracking-wide">
           {toast}
         </div>
       )}
@@ -292,7 +292,7 @@ export default function PlaybookPage() {
       {deleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/70" onClick={() => setDeleteId(null)} />
-          <div className="relative card rounded-xl p-8 max-w-sm w-full border-signal-red/20">
+          <div className="relative card rounded p-8 max-w-sm w-full border-signal-red/20">
             <h3 className="font-bold text-text text-lg mb-2">Delete strategy?</h3>
             <p className="text-text-muted text-sm mb-6">
               This won't affect existing trade records — past journals stay intact.
@@ -316,7 +316,7 @@ export default function PlaybookPage() {
       {/* Form modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 bg-bg/80 backdrop-blur-sm flex items-start justify-center p-4 md:p-12 overflow-y-auto">
-          <div className="card rounded-xl w-full max-w-2xl p-8 my-8 relative">
+          <div className="card rounded w-full max-w-2xl p-8 my-8 relative">
             <button onClick={() => setShowForm(false)} className="absolute top-5 right-5 text-text-dim hover:text-text transition">
               <X size={18} />
             </button>
@@ -423,7 +423,7 @@ export default function PlaybookPage() {
           </div>
 
           {playbooks.length === 0 ? (
-            <div className="card rounded-xl p-16 text-center">
+            <div className="card rounded p-16 text-center">
               <BookOpen size={40} className="text-text-muted mx-auto mb-4" strokeWidth={1.2} />
               <p className="font-bold text-xl text-text mb-2">No strategies yet.</p>
               <p className="text-text-muted text-sm mb-6 max-w-sm mx-auto">
@@ -439,7 +439,7 @@ export default function PlaybookPage() {
                 const qs         = computeStats(allTrades, pb.name, 'All');
                 const isMenuOpen = openMenuId === pb.id;
                 return (
-                  <div key={pb.id} className="card rounded-xl p-5 flex flex-col gap-4">
+                  <div key={pb.id} className="card rounded p-5 flex flex-col gap-4">
                     {/* Header row */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
@@ -469,7 +469,7 @@ export default function PlaybookPage() {
                           <MoreVertical size={15} />
                         </button>
                         {isMenuOpen && (
-                          <div className="absolute right-0 top-8 z-30 w-40 bg-bg-surface border border-border rounded-lg shadow-2xl overflow-hidden">
+                          <div className="absolute right-0 top-8 z-30 w-40 bg-bg-surface border border-border rounded-lg overflow-hidden">
                             <MenuItem icon={<Pencil size={13} />} label="Edit"    onClick={() => openEdit(pb)} />
                             {pb.status === 'active'   && <MenuItem icon={<Pause   size={13} />} label="Pause"   onClick={() => setStatus(pb.id, 'paused')} />}
                             {pb.status === 'paused'   && <MenuItem icon={<Play    size={13} />} label="Resume"  onClick={() => setStatus(pb.id, 'active')} />}
@@ -558,19 +558,19 @@ export default function PlaybookPage() {
             {(selected.entry_rules || selected.exit_rules || selected.risk_per_trade) && (
               <div className="grid md:grid-cols-3 gap-4 mb-6">
                 {selected.entry_rules && (
-                  <div className="card rounded-xl p-4">
+                  <div className="card rounded p-4">
                     <p className="mono-label mb-2">Entry Rules</p>
                     <p className="text-sm text-text-muted whitespace-pre-wrap leading-relaxed">{selected.entry_rules}</p>
                   </div>
                 )}
                 {selected.exit_rules && (
-                  <div className="card rounded-xl p-4">
+                  <div className="card rounded p-4">
                     <p className="mono-label mb-2">Exit Rules</p>
                     <p className="text-sm text-text-muted whitespace-pre-wrap leading-relaxed">{selected.exit_rules}</p>
                   </div>
                 )}
                 {selected.risk_per_trade && (
-                  <div className="card rounded-xl p-4">
+                  <div className="card rounded p-4">
                     <p className="mono-label mb-2">Risk Management</p>
                     <p className="text-sm text-text-muted whitespace-pre-wrap leading-relaxed">{selected.risk_per_trade}</p>
                   </div>
@@ -585,8 +585,8 @@ export default function PlaybookPage() {
                 {TIME_RANGES.map(r => (
                   <button
                     key={r} onClick={() => setTimeRange(r)}
-                    className={`font-mono text-sm font-medium py-2 px-4 rounded-md transition-colors ${
-                      timeRange === r ? 'bg-accent text-bg font-semibold' : 'text-text-muted hover:text-text'
+                    className={`font-mono text-sm font-medium py-2 px-4 rounded transition-colors ${
+                      timeRange === r ? 'bg-yellow text-bg font-semibold' : 'text-text-muted hover:text-text'
                     }`}
                   >
                     {r}
@@ -596,11 +596,11 @@ export default function PlaybookPage() {
             </div>
 
             {stats?.total === 0 ? (
-              <div className="card rounded-xl p-12 text-center">
+              <div className="card rounded p-12 text-center">
                 <TrendingUp size={32} className="text-text-muted mx-auto mb-3" strokeWidth={1.2} />
                 <p className="font-bold text-text mb-1">No trades yet</p>
                 <p className="text-text-muted text-sm max-w-sm mx-auto">
-                  Tag trades with <span className="text-accent">"{selected.name}"</span> in the Journal to see performance here.
+                  Tag trades with <span className="text-yellow">"{selected.name}"</span> in the Journal to see performance here.
                 </p>
               </div>
             ) : stats ? (
@@ -620,7 +620,7 @@ export default function PlaybookPage() {
                 </div>
 
                 {/* Equity curve */}
-                <div className="card rounded-xl p-6 mb-5">
+                <div className="card rounded p-6 mb-5">
                   <h3 className="font-bold text-base text-text mb-4">Equity Curve</h3>
                   <div className="h-52">
                     <PlaybookEquityChart
@@ -636,7 +636,7 @@ export default function PlaybookPage() {
                 </div>
 
                 {/* Recent trades table */}
-                <div className="card rounded-xl overflow-hidden">
+                <div className="card rounded overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-border">
                     <h3 className="font-bold text-sm text-text">Recent Trades</h3>
                   </div>
@@ -734,7 +734,7 @@ function StatMini({ label, value, color }: { label: string; value: string; color
 
 function StatCard({ label, value, color }: { label: string; value: string; color?: Color }) {
   return (
-    <div className="card rounded-xl p-4">
+    <div className="card rounded p-4">
       <p className="font-mono text-xs uppercase tracking-wider text-text-muted mb-1">{label}</p>
       <p className={`font-mono text-lg font-bold tabular ${colorClass(color)}`}>{value}</p>
     </div>

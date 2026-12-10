@@ -5,14 +5,14 @@ export default function FinalCTA() {
   return (
     <section className="relative py-28 px-6 lg:px-10 overflow-hidden grid-bg">
       <div className="absolute inset-0 bg-gradient-to-b from-bg via-transparent to-bg pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-accent/[0.04] blur-3xl rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-yellow/[0.04] blur-3xl rounded-full" />
 
       <div className="max-w-4xl mx-auto text-center relative">
         <p className="mono-label mb-6">Get Started</p>
 
         <h2 className="text-4xl md:text-5xl font-bold leading-[1.1] tracking-tight text-text mb-6">
           The traders who keep records{' '}
-          <span className="text-accent">become</span>{' '}
+          <span className="text-yellow">become</span>{' '}
           the traders who keep money.
         </h2>
 

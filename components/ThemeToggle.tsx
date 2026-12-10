@@ -10,9 +10,9 @@ export function ThemeToggle() {
     <div className="flex gap-2">
       <button
         onClick={() => setTheme('dark')}
-        className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all ${
+        className={`flex items-center gap-2 px-4 py-2.5 rounded border text-sm font-medium transition-all ${
           theme === 'dark'
-            ? 'border-accent text-accent bg-accent/10'
+            ? 'border-yellow text-yellow bg-yellow-bg'
             : 'border-border text-text-muted hover:border-border-strong hover:text-text'
         }`}
       >
@@ -21,9 +21,9 @@ export function ThemeToggle() {
       </button>
       <button
         onClick={() => setTheme('light')}
-        className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all ${
+        className={`flex items-center gap-2 px-4 py-2.5 rounded border text-sm font-medium transition-all ${
           theme === 'light'
-            ? 'border-accent text-accent bg-accent/10'
+            ? 'border-yellow text-yellow bg-yellow-bg'
             : 'border-border text-text-muted hover:border-border-strong hover:text-text'
         }`}
       >

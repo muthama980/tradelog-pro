@@ -121,7 +121,7 @@ export default function AdminTradesPage() {
       </div>
 
       {/* Filters */}
-      <div className="card rounded-xl p-5 mb-6 space-y-3">
+      <div className="card rounded p-5 mb-6 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
@@ -167,7 +167,7 @@ export default function AdminTradesPage() {
       </div>
 
       {/* Table */}
-      <div className="card rounded-xl overflow-hidden">
+      <div className="card rounded overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="animate-spin text-accent" size={28} />

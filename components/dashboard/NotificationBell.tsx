@@ -119,7 +119,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-11 z-40 w-[360px] bg-bg-surface border border-border rounded-xl shadow-2xl flex flex-col max-h-[400px]">
+        <div className="absolute right-0 top-11 z-40 w-[360px] bg-bg-surface border border-border rounded flex flex-col max-h-[400px]">
           {/* Header */}
           <div className="px-4 py-3 border-b border-border flex items-center justify-between shrink-0">
             <span className="font-bold text-sm text-text">Notifications</span>
@@ -149,7 +149,7 @@ export default function NotificationBell() {
                     <li
                       key={n.id}
                       onClick={() => handleClick(n)}
-                      className={`px-4 py-3 cursor-pointer hover:bg-bg-elevated transition-colors ${!n.read ? 'bg-accent/5' : ''}`}
+                      className={`px-4 py-3 cursor-pointer hover:bg-bg-elevated transition-colors ${!n.read ? 'bg-yellow-bg' : ''}`}
                     >
                       <div className="flex items-start gap-3">
                         <Icon size={15} className={`shrink-0 mt-0.5 ${color}`} strokeWidth={1.7} />
@@ -165,7 +165,7 @@ export default function NotificationBell() {
                           </p>
                         </div>
                         {!n.read && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-1.5" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-yellow shrink-0 mt-1.5" />
                         )}
                       </div>
                     </li>

@@ -121,7 +121,7 @@ function PatternCard({ pattern }: { pattern: Pattern }) {
 
 function ReportDisplay({ report }: { report: Report }) {
   return (
-    <div className="card rounded-xl overflow-hidden">
+    <div className="card rounded overflow-hidden">
       {/* Header */}
       <div className="border-b border-border p-6 md:p-7 bg-bg-elevated">
         <div className="flex items-center gap-2.5 mb-2">
@@ -225,12 +225,12 @@ export default function CoachDashboardPage() {
       </div>
 
       {/* Coming Soon banner */}
-      <div className="rounded-xl border border-accent/40 bg-accent/5 p-5 mb-8 flex items-start gap-4">
-        <div className="w-10 h-10 rounded-lg border border-accent/30 bg-accent/10 flex items-center justify-center shrink-0">
-          <Clock className="text-accent" size={18} />
+      <div className="rounded border border-yellow/40 bg-yellow-bg p-5 mb-8 flex items-start gap-4">
+        <div className="w-10 h-10 rounded border border-yellow/30 bg-yellow-bg flex items-center justify-center shrink-0">
+          <Clock className="text-yellow" size={18} />
         </div>
         <div>
-          <div className="font-mono text-xs uppercase tracking-widest text-accent font-bold mb-1">
+          <div className="font-mono text-xs uppercase tracking-widest text-yellow font-bold mb-1">
             AI Coach — Coming Soon
           </div>
           <p className="text-text-muted text-sm leading-relaxed">

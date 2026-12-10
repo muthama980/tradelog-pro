@@ -205,12 +205,12 @@ export default function AdminNotificationsPage() {
 
       {/* Toasts */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg font-mono">
           <CheckCircle size={14} /> {toast}
         </div>
       )}
       {toastErr && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-bg-elevated border border-signal-red/40 text-signal-red text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-bg-elevated border border-signal-red/40 text-signal-red text-sm px-4 py-2.5 rounded-lg font-mono">
           <AlertTriangle size={14} /> {toastErr}
         </div>
       )}
@@ -226,7 +226,7 @@ export default function AdminNotificationsPage() {
       </div>
 
       {/* ── Send form ── */}
-      <form onSubmit={handleSend} className="card rounded-xl p-7 mb-6 space-y-5">
+      <form onSubmit={handleSend} className="card rounded p-7 mb-6 space-y-5">
 
         {/* To */}
         <div>
@@ -241,7 +241,7 @@ export default function AdminNotificationsPage() {
                 onClick={() => { setMode(v); clearUser(); }}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                   mode === v
-                    ? 'bg-accent/10 border-accent/50 text-accent'
+                    ? 'bg-yellow-bg border-yellow/50 text-yellow'
                     : 'border-border text-text-muted hover:border-border-strong hover:text-text'
                 }`}
               >
@@ -256,8 +256,8 @@ export default function AdminNotificationsPage() {
           <div>
             <label className="text-sm font-medium text-text-muted mb-2 block">User</label>
             {selected ? (
-              <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-accent/5 border border-accent/30">
-                <User size={14} className="text-accent shrink-0" />
+              <div className="flex items-center gap-3 px-3 py-2.5 rounded bg-yellow-bg border border-yellow/30">
+                <User size={14} className="text-yellow shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-text font-medium truncate">
                     {selected.full_name || selected.email}
@@ -288,7 +288,7 @@ export default function AdminNotificationsPage() {
                   )}
                 </div>
                 {showDrop && results.length > 0 && (
-                  <div className="absolute top-full mt-1 left-0 right-0 z-30 bg-bg-surface border border-border rounded-lg shadow-2xl overflow-hidden">
+                  <div className="absolute top-full mt-1 left-0 right-0 z-30 bg-bg-surface border border-border rounded overflow-hidden">
                     {results.map(p => (
                       <button
                         key={p.id} type="button"
@@ -379,11 +379,11 @@ export default function AdminNotificationsPage() {
               onChange={e => setSendEmail(e.target.checked)}
               className="sr-only"
             />
-            <div className={`w-9 h-5 rounded-full transition-colors ${sendEmail ? 'bg-accent' : 'bg-bg-elevated border border-border-strong'}`} />
+            <div className={`w-9 h-5 rounded-full transition-colors ${sendEmail ? 'bg-yellow' : 'bg-bg-elevated border border-border-strong'}`} />
             <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${sendEmail ? 'translate-x-4' : ''}`} />
           </div>
           <div className="flex items-center gap-2">
-            <Mail size={14} className={sendEmail ? 'text-accent' : 'text-text-muted'} />
+            <Mail size={14} className={sendEmail ? 'text-yellow' : 'text-text-muted'} />
             <span className="text-sm text-text-muted group-hover:text-text transition-colors">
               Also send as email via Resend
             </span>
@@ -402,7 +402,7 @@ export default function AdminNotificationsPage() {
       </form>
 
       {/* ── Notification history ── */}
-      <div className="card rounded-xl overflow-hidden">
+      <div className="card rounded overflow-hidden">
         <div className="px-6 py-4 border-b border-border flex items-center gap-3">
           <Clock size={15} className="text-accent" />
           <h2 className="font-bold text-base text-text">Notification History</h2>

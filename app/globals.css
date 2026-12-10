@@ -1,188 +1,262 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ------------------------------------------------------------------
-   TradeLog Pro — Design System
-   Modern Tech: near-black + electric cyan, Geist Sans + Geist Mono
-   ------------------------------------------------------------------ */
-
-/* ── Dark theme (default) ────────────────────────────────────────── */
-:root {
-  /* RGB channel values — used by Tailwind for opacity-modifier support
-     e.g. bg-bg/80 → rgba(10,10,11,0.8)  border-border/50 → rgba(31,31,35,0.5) */
-  --bg-rgb:            10 10 11;
-  --bg-surface-rgb:    17 17 19;
-  --bg-elevated-rgb:   24 24 27;
-  --border-rgb:        31 31 35;
-  --border-strong-rgb: 39 39 42;
-  --text-rgb:          250 250 250;
-  --text-muted-rgb:    161 161 170;
-  --text-dim-rgb:      113 113 122;
-
-  /* Hex convenience vars — used by custom CSS classes (.card, .btn-*, etc.) */
-  --bg:           #0A0A0B;
-  --bg-surface:   #111113;
-  --bg-elevated:  #18181B;
-  --border:       #1F1F23;
-  --border-strong:#27272A;
-  --text:         #FAFAFA;
-  --text-muted:   #A1A1AA;
-  --text-dim:     #71717A;
-  --accent:       #00D9FF;
-  --signal-green: #22C55E;
-  --signal-red:   #EF4444;
-}
-
-/* ── Light theme ─────────────────────────────────────────────────── */
-html.light {
-  --bg-rgb:            255 255 255;
-  --bg-surface-rgb:    244 244 245;
-  --bg-elevated-rgb:   228 228 231;
-  --border-rgb:        228 228 231;
-  --border-strong-rgb: 212 212 216;
-  --text-rgb:          9 9 11;
-  --text-muted-rgb:    82 82 91;
-  --text-dim-rgb:      113 113 122;
-
-  --bg:           #FFFFFF;
-  --bg-surface:   #F4F4F5;
-  --bg-elevated:  #E4E4E7;
-  --border:       #E4E4E7;
-  --border-strong:#D4D4D8;
-  --text:         #09090B;
-  --text-muted:   #52525B;
-  --text-dim:     #71717A;
-}
-
-/* Light mode scrollbar */
-html.light ::-webkit-scrollbar-track { background: #F4F4F5; }
-html.light ::-webkit-scrollbar-thumb { background: #D4D4D8; }
-
-/* ── Base ────────────────────────────────────────────────────────── */
+/* ===== BASE ===== */
 * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-html { scroll-behavior: smooth; }
-
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  overflow-x: hidden;
+  background: #0b0e11;
+  color: #eaecef;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0A0A0B; }
-::-webkit-scrollbar-thumb { background: #27272A; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0, 217, 255, 0.3); }
-
-/* Sidebar — full-height scroll container */
-.sidebar-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #3F3F46 #111113;
+/* Scrollbar — thin, dark, Bybit-style */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-.sidebar-scroll::-webkit-scrollbar { width: 6px; }
-.sidebar-scroll::-webkit-scrollbar-track { background: #111113; }
-.sidebar-scroll::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 3px; }
-.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #52525B; }
-
-/* ── Custom utility classes ─────────────────────────────────────── */
-
-/* Primary button — cyan bg, black text (same in both themes) */
-.btn-primary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.7rem 1.4rem;
-  background: #00D9FF;
-  color: #0A0A0B;
-  font-weight: 600;
-  font-size: 0.875rem;
-  letter-spacing: 0.01em;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-.btn-primary:hover {
-  background: #00C4E8;
-  box-shadow: 0 0 28px rgba(0, 217, 255, 0.55), 0 0 56px rgba(0, 217, 255, 0.2);
-  transform: translateY(-1px);
-}
-.btn-primary:active { transform: translateY(0); }
-.btn-primary:disabled { opacity: 0.5; pointer-events: none; }
-
-/* Secondary button — transparent, theme-aware border */
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.7rem 1.4rem;
+::-webkit-scrollbar-track {
   background: transparent;
-  color: var(--text-muted);
-  font-weight: 500;
-  font-size: 0.875rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  transition: all 0.2s ease;
 }
-.btn-secondary:hover {
-  border-color: rgba(0, 217, 255, 0.45);
-  color: var(--text);
-  box-shadow: 0 0 18px rgba(0, 217, 255, 0.1), inset 0 0 12px rgba(0, 217, 255, 0.04);
+::-webkit-scrollbar-thumb {
+  background: #2b3139;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4250;
 }
 
-/* Card — theme-aware surface */
+/* ===== COMPONENT CLASSES ===== */
+
+/* Primary button — Bybit gold */
+.btn-primary {
+  background: #f0b90b;
+  color: #0b0e11;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 20px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Secondary button */
+.btn-secondary {
+  background: #1a1f2a;
+  color: #eaecef;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid #2b3139;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-secondary:hover { border-color: #848e9c; }
+
+/* Danger button */
+.btn-danger {
+  background: rgba(246, 70, 93, 0.1);
+  color: #f6465d;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(246, 70, 93, 0.2);
+  cursor: pointer;
+}
+.btn-danger:hover { background: rgba(246, 70, 93, 0.2); }
+
+/* Card/Panel */
 .card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.card:hover {
-  border-color: rgba(0, 217, 255, 0.3);
-  box-shadow: 0 0 28px rgba(0, 217, 255, 0.07), 0 0 0 1px rgba(0, 217, 255, 0.05);
+  background: #12161c;
+  border: 1px solid #1e2329;
+  border-radius: 4px;
 }
 
-/* Mono label */
+/* Form inputs */
+.form-input {
+  background: #0b0e11;
+  border: 1px solid #2b3139;
+  color: #eaecef;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: #f0b90b; }
+.form-input::placeholder { color: #5e6673; }
+.form-input option { background: #12161c; color: #eaecef; }
+
+/* Mono numbers */
+.mono {
+  font-family: 'JetBrains Mono', 'SF Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label — uppercase small */
+.label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #848e9c;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Mono label — reusable uppercase dim label */
 .mono-label {
-  font-family: var(--font-geist-mono), monospace;
+  font-family: 'JetBrains Mono', 'SF Mono', monospace;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--text-dim);
+  color: #5e6673;
 }
 
-/* Reusable form input — theme-aware */
-.form-input {
+/* Stat cell */
+.stat-cell {
+  background: #12161c;
+  border: 1px solid #1e2329;
+  border-radius: 4px;
+  padding: 12px;
+}
+.stat-cell .stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  color: #eaecef;
+}
+.stat-cell .stat-label {
+  font-size: 11px;
+  color: #848e9c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Table */
+.data-table {
   width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.65rem 0.85rem;
-  color: var(--text);
-  font-size: 0.875rem;
-  transition: border-color 0.2s;
-  outline: none;
+  border-collapse: collapse;
 }
-.form-input:focus { border-color: rgba(0, 217, 255, 0.5); }
-.form-input option { background: var(--bg-surface); color: var(--text); }
+.data-table th {
+  background: #12161c;
+  color: #848e9c;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 12px;
+  text-align: right;
+  border-bottom: 1px solid #1e2329;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.data-table th:first-child { text-align: left; }
+.data-table td {
+  padding: 6px 12px;
+  font-size: 13px;
+  text-align: right;
+  border-bottom: 1px solid #1e2329;
+  font-family: 'JetBrains Mono', monospace;
+  color: #eaecef;
+}
+.data-table td:first-child {
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+.data-table tr:hover { background: #1a1f2a; }
 
-/* Cyan glow */
-.glow-cyan {
-  filter: drop-shadow(0 0 24px rgba(0, 217, 255, 0.25));
+/* P&L colors */
+.pnl-positive { color: #0ecb81; }
+.pnl-negative { color: #f6465d; }
+
+/* Sidebar scroll */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2b3139 #0b0e11;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: #2b3139; border-radius: 2px; }
+
+/* Chip/Pill selector */
+.chip {
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #1a1f2a;
+  color: #848e9c;
+  border: 1px solid #1e2329;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip:hover { border-color: #2b3139; color: #eaecef; }
+.chip-active {
+  background: rgba(240, 185, 11, 0.1);
+  color: #f0b90b;
+  border-color: rgba(240, 185, 11, 0.3);
 }
 
-/* Subtle grid background */
-.grid-bg {
-  background-image:
-    linear-gradient(rgba(0, 217, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 217, 255, 0.04) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Toggle switch */
+.toggle {
+  width: 36px;
+  height: 20px;
+  background: #2b3139;
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
 }
+.toggle.active { background: #0ecb81; }
+.toggle::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: #eaecef;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+}
+.toggle.active::after { transform: translateX(16px); }
 
 /* Tabular nums */
 .tabular {
@@ -193,7 +267,7 @@ body {
 /* Hairline divider */
 .divider {
   height: 1px;
-  background: var(--border);
+  background: #1e2329;
 }
 
 /* Nav underline animation */
@@ -203,10 +277,18 @@ body {
   position: absolute;
   left: 0; bottom: 0;
   width: 0; height: 1px;
-  background: #00D9FF;
+  background: #f0b90b;
   transition: width 0.3s ease;
 }
 .nav-link:hover::after { width: 100%; }
+
+/* Subtle grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(46, 170, 220, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 170, 220, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
 
 /* Ticker tape */
 .ticker-track {
@@ -226,6 +308,19 @@ body {
 }
 @keyframes fadeUp {
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulse dot for live indicators */
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0ecb81;
+  animation: pulse-green 1.5s ease-in-out infinite;
 }
 
 /* Confetti fall animation — used by ProfitCelebration */

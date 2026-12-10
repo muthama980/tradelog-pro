@@ -33,11 +33,11 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-8 h-8 bg-accent rounded-[4px] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 bg-yellow rounded flex items-center justify-center shrink-0">
             <span className="font-mono text-[11px] font-black text-bg tracking-[-0.05em]">TLP</span>
           </div>
-          <span className="font-sans font-bold text-base text-text tracking-tight">
-            TradeLog<span className="text-accent">Pro</span>
+          <span className="font-sans font-semibold text-base text-text tracking-tight">
+            TradeLog
           </span>
         </Link>
 

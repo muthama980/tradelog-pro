@@ -57,7 +57,7 @@ export default async function DashboardPage() {
           </p>
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-3xl font-bold text-text tracking-tight">
-              Welcome back, <span className="text-accent">{firstName}</span>.
+              Welcome back, <span className="text-yellow">{firstName}</span>.
             </h1>
             <PlanBadge plan={plan} trialDays={trialDays} planIntent={planIntent} />
             {(plan === 'trial' || plan === 'cancelled') && (
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
 
       {/* Trial expiry warning banner */}
       {plan === 'trial' && trialDays <= 1 && (
-        <div className={`mb-6 flex items-center justify-between gap-4 px-5 py-3.5 rounded-xl border ${
+        <div className={`mb-6 flex items-center justify-between gap-4 px-5 py-3.5 rounded border ${
           trialDays === 0
             ? 'border-signal-red/40 bg-signal-red/5'
             : 'border-amber-500/30 bg-amber-500/5'
@@ -113,7 +113,7 @@ export default async function DashboardPage() {
           { label: 'Avg R',         val: `${avgR.toFixed(2)}R`,     up: avgR >= 0 },
           { label: 'Trades Closed', val: `${closed.length}`,        up: true },
         ].map((k) => (
-          <div key={k.label} className="card rounded-xl p-5">
+          <div key={k.label} className="card rounded p-5">
             <div className="mono-label mb-3">{k.label}</div>
             <div className="font-mono text-2xl font-bold text-text tabular">{k.val}</div>
             <div className={`mt-2 font-mono text-xs flex items-center gap-1 ${k.up ? 'text-signal-green' : 'text-signal-red'}`}>
@@ -126,7 +126,7 @@ export default async function DashboardPage() {
 
       {/* Chart + Quote */}
       <div className="grid lg:grid-cols-3 gap-5 mb-8">
-        <div className="lg:col-span-2 card rounded-xl p-6">
+        <div className="lg:col-span-2 card rounded p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="font-bold text-base text-text">P&L Curve</h3>
@@ -142,10 +142,10 @@ export default async function DashboardPage() {
       </div>
 
       {/* Recent trades */}
-      <div className="card rounded-xl overflow-hidden">
+      <div className="card rounded overflow-hidden">
         <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <h3 className="font-bold text-base text-text">Recent Trades</h3>
-          <Link href="/dashboard/journal" className="font-mono text-[11px] tracking-widest text-accent hover:text-accent-glow uppercase transition">
+          <Link href="/dashboard/journal" className="font-mono text-[11px] tracking-widest text-accent hover:text-text uppercase transition">
             View all →
           </Link>
         </div>
@@ -241,7 +241,7 @@ function GettingStartedCard({ hasTrades, hasConnection }: { hasTrades: boolean; 
   ];
 
   return (
-    <div className="card rounded-xl p-6 mb-8 border-accent/20 bg-gradient-to-br from-accent/5 to-transparent">
+    <div className="card rounded p-6 mb-8 border-yellow/20">
       <div className="flex items-center justify-between mb-5">
         <h3 className="font-bold text-base text-text">Getting Started</h3>
         <span className="font-mono text-[10px] tracking-widest text-text-muted uppercase">
@@ -304,14 +304,14 @@ function PlanBadge({ plan, trialDays, planIntent }: { plan: string; trialDays: n
   }
   if (plan === 'core') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full border border-accent/40 text-accent">
+      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-sm border border-yellow/40 text-yellow">
         CORE PLAN
       </span>
     );
   }
   if (plan === 'pro') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full bg-accent text-bg font-bold">
+      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-sm bg-yellow text-bg font-bold">
         <Star size={10} fill="currentColor" strokeWidth={0} />
         PRO PLAN
       </span>
@@ -319,8 +319,7 @@ function PlanBadge({ plan, trialDays, planIntent }: { plan: string; trialDays: n
   }
   if (plan === 'prop') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full text-bg font-bold"
-        style={{ background: 'linear-gradient(135deg, #00D9FF 0%, #0099CC 100%)' }}>
+      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-sm bg-yellow text-bg font-bold">
         <Trophy size={10} fill="currentColor" strokeWidth={0} />
         ELITE PLAN
       </span>

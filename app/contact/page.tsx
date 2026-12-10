@@ -44,7 +44,7 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 mb-8 p-4 rounded-xl border border-border bg-bg-surface">
+          <div className="flex items-center gap-3 mb-8 p-4 rounded border border-border bg-bg-surface">
             <Mail size={16} className="text-accent shrink-0" />
             <span className="text-sm text-text-muted">
               Or email us directly at{' '}
@@ -55,7 +55,7 @@ export default function ContactPage() {
           </div>
 
           {submitted ? (
-            <div className="card rounded-xl p-12 text-center">
+            <div className="card rounded p-12 text-center">
               <CheckCircle className="text-signal-green mx-auto mb-4" size={40} strokeWidth={1.5} />
               <h2 className="text-xl font-bold text-text mb-2">Message sent!</h2>
               <p className="text-text-muted text-sm">
@@ -63,7 +63,7 @@ export default function ContactPage() {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="card rounded-xl p-8 space-y-5">
+            <form onSubmit={handleSubmit} className="card rounded p-8 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="mono-label block mb-2">Name</label>

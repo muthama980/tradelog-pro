@@ -1037,7 +1037,7 @@ export default function ScannerPage() {
       </div>
 
       {/* Control Panel */}
-      <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-5">
+      <div className="bg-bg-surface border border-border rounded p-5 space-y-5">
         {/* Strategy Preset */}
         <div>
           <label className="text-xs text-text-muted block mb-2">Strategy Preset</label>
@@ -1046,7 +1046,7 @@ export default function ScannerPage() {
               <button key={key} onClick={() => applyPreset(key)} disabled={isRunning}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   selectedPreset === key
-                    ? 'bg-accent/20 text-accent border-accent/40'
+                    ? 'bg-yellow-bg text-yellow border-yellow/40'
                     : 'bg-bg-elevated border-border text-text-muted hover:border-accent/30'
                 }`}>
                 {preset.label}
@@ -1092,7 +1092,7 @@ export default function ScannerPage() {
               {ALL_LEVERAGES.map(l => (
                 <button key={l} onClick={() => toggleLeverage(l)} disabled={isRunning}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
-                    settings.leverages.includes(l) ? 'bg-accent/15 text-accent border-accent/40' : 'bg-bg border-border text-text-muted hover:border-border-strong'}`}>
+                    settings.leverages.includes(l) ? 'bg-yellow-bg text-yellow border-yellow/40' : 'bg-bg border-border text-text-muted hover:border-border-strong'}`}>
                   {l}×
                 </button>
               ))}
@@ -1191,7 +1191,7 @@ export default function ScannerPage() {
 
       {/* Progress */}
       {isRunning && progress && (
-        <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-3">
+        <div className="bg-bg-surface border border-border rounded p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-sm text-text">Scanning...</h2>
             <button onClick={() => { cancelledRef.current = true; }} className="btn-secondary text-xs py-1.5 px-3">Cancel</button>
@@ -1217,7 +1217,7 @@ export default function ScannerPage() {
         <div className="space-y-6">
           {/* Verdict */}
           {verdict && (
-            <div className={`bg-bg-surface border-2 ${verdict.bg} rounded-xl p-6`}>
+            <div className={`bg-bg-surface border-2 ${verdict.bg} rounded p-6`}>
               <div className="flex items-center gap-3 mb-3">
                 {verdict.safe ? <CheckCircle size={28} className="text-signal-green" /> :
                   verdict.color === 'text-amber-400' ? <AlertTriangle size={28} className="text-amber-400" /> :
@@ -1254,7 +1254,7 @@ export default function ScannerPage() {
 
           {/* Filter Analysis */}
           {filteredStats && (
-            <div className="bg-bg-surface border border-border rounded-xl p-5">
+            <div className="bg-bg-surface border border-border rounded p-5">
               <h2 className="font-semibold text-sm text-text mb-4 flex items-center gap-2"><Activity size={15} className="text-accent" />Filter Analysis</h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
                 <FilterStatCard label="All Setups" winRate={filteredStats.allWinRate} trades={filteredStats.singlePumpTrades + filteredStats.doublePumpTrades} />
@@ -1275,7 +1275,7 @@ export default function ScannerPage() {
             const bestLev = safeLevs[0];
             const dangerLevs = byLeverage.filter(l => l.liqRate >= 40);
             return bestLev ? (
-              <div className="bg-bg-surface border border-accent/30 rounded-xl p-5 flex items-start gap-4">
+              <div className="bg-bg-surface border border-accent/30 rounded p-5 flex items-start gap-4">
                 <Award size={24} className="text-accent flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <h3 className="font-semibold text-sm text-text">Recommended Settings</h3>
@@ -1312,7 +1312,7 @@ export default function ScannerPage() {
             const consLossMax = Math.floor(maxLossCap / pnlOnLoss);
 
             return (
-              <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-4">
+              <div className="bg-bg-surface border border-border rounded p-5 space-y-4">
                 <h2 className="font-semibold text-sm text-text flex items-center gap-2"><Briefcase size={15} className="text-accent" />Prop Firm Analysis</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                   <div className="bg-bg rounded-lg p-3 border border-border">
@@ -1392,7 +1392,7 @@ export default function ScannerPage() {
 
           {/* Results by Leverage */}
           {byLeverage.length > 0 && (
-            <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-4">
+            <div className="bg-bg-surface border border-border rounded p-5 space-y-4">
               <h2 className="font-semibold text-sm text-text">Results by Leverage</h2>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
@@ -1440,7 +1440,7 @@ export default function ScannerPage() {
 
           {/* Results by Margin */}
           {byMargin.length > 0 && (
-            <div className="bg-bg-surface border border-border rounded-xl p-5">
+            <div className="bg-bg-surface border border-border rounded p-5">
               <h2 className="font-semibold text-sm text-text mb-4">Results by Margin</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -1470,7 +1470,7 @@ export default function ScannerPage() {
 
           {/* Top Coins */}
           {topCoins.length > 0 && (
-            <div className="bg-bg-surface border border-border rounded-xl p-5">
+            <div className="bg-bg-surface border border-border rounded p-5">
               <h2 className="font-semibold text-sm text-text mb-4">Top Performing Coins</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -1502,7 +1502,7 @@ export default function ScannerPage() {
           )}
 
           {/* All Trades */}
-          <div className="bg-bg-surface border border-border rounded-xl p-5 space-y-4">
+          <div className="bg-bg-surface border border-border rounded p-5 space-y-4">
             <h2 className="font-semibold text-sm text-text">All Trades</h2>
             <div className="flex flex-wrap gap-3">
               <select value={resultFilter} onChange={e => { setResultFilter(e.target.value); setPage(1); }} className="form-input w-auto text-xs">
@@ -1596,7 +1596,7 @@ export default function ScannerPage() {
       )}
 
       {/* ── Live Scanner ── */}
-      <div className="bg-bg-surface border border-border rounded-xl p-6 space-y-5">
+      <div className="bg-bg-surface border border-border rounded p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <h2 className="font-semibold text-sm text-text">Real-Time Scanner</h2>
@@ -1769,7 +1769,7 @@ export default function ScannerPage() {
       </div>
 
       {/* Alert History */}
-      <div className="bg-bg-surface border border-border rounded-xl p-5">
+      <div className="bg-bg-surface border border-border rounded p-5">
         <h2 className="font-semibold text-sm text-text mb-4">Alert History</h2>
         {alerts.length === 0 ? (
           <p className="text-sm text-text-muted">No alerts yet. Run a backtest or use the Test Alert button.</p>
@@ -1822,7 +1822,7 @@ function StatCard({ icon: Icon, iconColor, label, value, valueColor = 'text-text
   icon: any; iconColor: string; label: string; value: string | number; valueColor?: string;
 }) {
   return (
-    <div className="bg-bg-surface border border-border rounded-xl p-5">
+    <div className="bg-bg-surface border border-border rounded p-5">
       <div className="flex items-center gap-2 mb-2">
         <Icon size={15} className={iconColor} strokeWidth={1.7} />
         <span className="text-xs text-text-muted">{label}</span>
@@ -1847,7 +1847,7 @@ function FilterStatCard({ label, winRate, trades, highlight }: {
 function ToggleSetting({ label, value, onChange, disabled, accent }: {
   label: string; value: boolean; onChange: () => void; disabled?: boolean; accent?: boolean;
 }) {
-  const activeColor = accent ? 'bg-accent/15 text-accent border-accent/40' : 'bg-signal-green/15 text-signal-green border-signal-green/40';
+  const activeColor = accent ? 'bg-yellow-bg text-yellow border-yellow/40' : 'bg-signal-green/15 text-signal-green border-signal-green/40';
   const dotColor = accent ? 'bg-accent' : 'bg-signal-green';
   return (
     <div>

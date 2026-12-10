@@ -35,8 +35,8 @@ export default function ProductShowcase() {
           {/* Right — mock dashboard */}
           <div className="lg:col-span-7">
             <div className="relative">
-              <div className="absolute -inset-6 bg-accent/[0.03] blur-3xl rounded-full" />
-              <div className="relative card rounded-xl overflow-hidden">
+              <div className="absolute -inset-6 bg-yellow/[0.03] blur-3xl rounded-full" />
+              <div className="relative card rounded overflow-hidden">
                 {/* Chrome */}
                 <div className="border-b border-border px-5 py-3 flex items-center gap-3 bg-bg">
                   <div className="flex gap-1.5">
@@ -73,19 +73,19 @@ export default function ProductShowcase() {
                   <div className="border border-border rounded-lg bg-bg p-5">
                     <div className="flex items-center justify-between mb-4">
                       <div className="font-mono text-[9px] tracking-widest text-text-dim uppercase">Cumulative P&L · Last 30 Days</div>
-                      <div className="font-mono text-xs font-bold text-accent">+$3,847.24</div>
+                      <div className="font-mono text-xs font-bold text-signal-green">+$3,847.24</div>
                     </div>
                     <svg viewBox="0 0 600 160" className="w-full h-28">
                       <defs>
                         <linearGradient id="grad-showcase" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="#00D9FF" stopOpacity="0.35" />
-                          <stop offset="100%" stopColor="#00D9FF" stopOpacity="0" />
+                          <stop offset="0%" stopColor="#0ecb81" stopOpacity="0.35" />
+                          <stop offset="100%" stopColor="#0ecb81" stopOpacity="0" />
                         </linearGradient>
                       </defs>
                       <path
                         d="M0,130 L40,125 L80,132 L120,110 L160,118 L200,95 L240,108 L280,80 L320,88 L360,65 L400,72 L440,50 L480,55 L520,32 L560,38 L600,20"
                         fill="none"
-                        stroke="#00D9FF"
+                        stroke="#0ecb81"
                         strokeWidth="2"
                       />
                       <path

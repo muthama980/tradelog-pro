@@ -7,10 +7,10 @@ export default function TrialExpiredPage() {
       {/* Header */}
       <div className="border-b border-border bg-bg-surface/80 backdrop-blur-sm px-6 py-4">
         <Link href="/" className="inline-flex items-center gap-3">
-          <div className="w-8 h-8 bg-accent rounded-[4px] flex items-center justify-center">
+          <div className="w-8 h-8 bg-yellow rounded flex items-center justify-center">
             <span className="font-mono text-[11px] font-black text-bg tracking-[-0.05em]">TLP</span>
           </div>
-          <span className="font-bold text-base text-text">TradeLog<span className="text-accent">Pro</span></span>
+          <span className="font-semibold text-base text-text">TradeLog</span>
         </Link>
       </div>
 

@@ -27,7 +27,7 @@ export default function HomePage() {
 
         {/* Affiliate CTA */}
         <section className="max-w-5xl mx-auto px-6 lg:px-10 pb-8">
-          <div className="flex items-center justify-between gap-4 bg-bg-surface border border-border rounded-xl px-6 py-4 flex-wrap">
+          <div className="flex items-center justify-between gap-4 bg-bg-surface border border-border rounded px-6 py-4 flex-wrap">
             <p className="text-sm text-text-muted">
               <span className="text-text font-medium">Are you a content creator?</span>{' '}
               Earn up to 36% recurring commission with our affiliate program.

@@ -182,7 +182,7 @@ export default function HelpPage() {
     return (
       <div
         key={key}
-        className={`border-b border-border last:border-0 ${isMatch ? 'border-l-2 border-l-accent/40' : ''}`}
+        className={`border-b border-border last:border-0 ${isMatch ? 'border-l-2 border-l-yellow/40' : ''}`}
       >
         <button
           onClick={() => !isSearching && toggleItem(key)}
@@ -218,11 +218,11 @@ export default function HelpPage() {
       </div>
 
       {/* Start Tour card */}
-      <div className="card rounded-xl p-5 mb-6 flex items-center gap-4"
-        style={{ borderLeft: '3px solid #00D9FF' }}>
-        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: 'rgba(0,217,255,0.1)', border: '1px solid rgba(0,217,255,0.2)' }}>
-          <HelpCircle size={18} className="text-accent" />
+      <div className="card rounded p-5 mb-6 flex items-center gap-4"
+        style={{ borderLeft: '3px solid #f0b90b' }}>
+        <div className="w-10 h-10 rounded flex items-center justify-center shrink-0"
+          style={{ background: 'rgba(240,185,11,0.1)', border: '1px solid rgba(240,185,11,0.2)' }}>
+          <HelpCircle size={18} className="text-yellow" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-text text-sm">Take the Tour</p>
@@ -264,7 +264,7 @@ export default function HelpPage() {
             const isExpanded = isSearching || openSection === section.id;
 
             return (
-              <div key={section.id} className="card rounded-xl overflow-hidden">
+              <div key={section.id} className="card rounded overflow-hidden">
                 {/* Section header */}
                 <button
                   onClick={() => !isSearching && toggleSection(section.id)}
@@ -295,8 +295,8 @@ export default function HelpPage() {
       )}
 
       {/* Contact card */}
-      <div className="card rounded-xl p-5 mt-8 flex items-center gap-4"
-        style={{ borderLeft: '3px solid rgba(0,217,255,0.35)' }}>
+      <div className="card rounded p-5 mt-8 flex items-center gap-4"
+        style={{ borderLeft: '3px solid rgba(240,185,11,0.35)' }}>
         <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-bg-elevated border border-border">
           <MessageCircle size={16} className="text-text-muted" strokeWidth={1.7} />
         </div>

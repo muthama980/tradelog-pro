@@ -11,9 +11,8 @@ import { format } from 'date-fns';
 import { useTheme } from '@/components/ThemeProvider';
 import { exportTrades } from '@/lib/exportTrades';
 
-const CYAN  = '#00D9FF';
-const GREEN = '#22C55E';
-const RED   = '#EF4444';
+const GREEN = '#0ecb81';
+const RED   = '#f6465d';
 
 type TR = '1W' | '1M' | '3M' | '6M' | '1Y' | 'All';
 const RANGES: TR[] = ['1W', '1M', '3M', '6M', '1Y', 'All'];
@@ -56,7 +55,7 @@ const SESSION_LABEL: Record<string, string> = {
 
 function SumCard({ label, value, color }: { label: string; value: string; color?: 'green' | 'red' }) {
   return (
-    <div className="card rounded-xl p-4">
+    <div className="card rounded p-4">
       <p className="font-mono text-xs uppercase tracking-wider text-text-muted mb-1">{label}</p>
       <p className={`font-mono text-xl font-bold tabular ${color === 'green' ? 'text-signal-green' : color === 'red' ? 'text-signal-red' : 'text-text'}`}>
         {value}
@@ -74,10 +73,10 @@ function BreakdownSection({ title, sub, items, totalPnl, ct }: {
   const sorted = [...items].filter(d => d.count > 0).sort((a, b) => b.pnl - a.pnl);
   if (sorted.length === 0) return null;
   const chartH = Math.max(140, sorted.length * 38);
-  const ts = { background: ct.tooltipBg, border: `1px solid ${ct.tooltipBorder}`, borderRadius: 8, fontFamily: 'var(--font-geist-mono)', fontSize: 12, color: ct.tooltipText };
+  const ts = { background: ct.tooltipBg, border: `1px solid ${ct.tooltipBorder}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: ct.tooltipText };
 
   return (
-    <div className="card rounded-xl p-6">
+    <div className="card rounded p-6">
       <h3 className="font-bold text-base text-text mb-1">{title}</h3>
       <p className="mono-label mb-4">{sub}</p>
 
@@ -146,12 +145,12 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
   const axisStroke   = isLight ? '#D4D4D8' : '#27272A';
   const tickColor    = isLight ? '#52525B' : '#A1A1AA';
   const tooltipBg    = isLight ? '#FFFFFF' : '#0A0A0B';
-  const tooltipBorder = isLight ? '#E4E4E7' : '#00D9FF';
-  const tooltipText  = isLight ? '#09090B' : '#FAFAFA';
-  const tooltipLabel = isLight ? '#52525B' : '#00D9FF';
+  const tooltipBorder = isLight ? '#E4E4E7' : '#1e2329';
+  const tooltipText  = isLight ? '#09090B' : '#eaecef';
+  const tooltipLabel = isLight ? '#52525B' : '#848e9c';
 
   const ct: CT = { axisStroke, tickColor, tooltipBg, tooltipBorder, tooltipText, tooltipLabel };
-  const ts = { background: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, fontFamily: 'var(--font-geist-mono)', fontSize: 12, color: tooltipText };
+  const ts = { background: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: tooltipText };
 
   useEffect(() => {
     if (!showExport) return;
@@ -181,7 +180,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
 
   if (!allTrades.length) {
     return (
-      <div className="card rounded-xl p-16 text-center">
+      <div className="card rounded p-16 text-center">
         <p className="font-bold text-xl text-text mb-2">Not enough data yet.</p>
         <p className="text-text-muted max-w-md mx-auto text-sm">Log at least 5 closed trades to unlock your analytics.</p>
       </div>
@@ -273,7 +272,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
     if (!active || !payload?.length) return null;
     const d = payload[0].payload;
     return (
-      <div style={{ background: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, padding: '10px 14px', fontFamily: 'var(--font-geist-mono)', fontSize: 12, minWidth: 170 }}>
+      <div style={{ background: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, padding: '10px 14px', fontFamily: "'JetBrains Mono', monospace", fontSize: 12, minWidth: 170 }}>
         <p style={{ color: tooltipLabel, marginBottom: 6, fontWeight: 700 }}>{d.rawDate} · {d.symbol}</p>
         <p style={{ color: d.tradePnl >= 0 ? GREEN : RED, marginBottom: 2 }}>
           Trade: {d.tradePnl >= 0 ? '+' : ''}${d.tradePnl.toFixed(2)}
@@ -297,7 +296,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
             <button
               key={r} onClick={() => setTimeRange(r)}
               className={`font-mono text-sm font-medium py-2 px-4 rounded-md transition-colors whitespace-nowrap ${
-                timeRange === r ? 'bg-accent text-bg font-semibold' : 'text-text-muted hover:text-text'
+                timeRange === r ? 'bg-yellow text-bg font-semibold' : 'text-text-muted hover:text-text'
               }`}
             >
               {r}
@@ -313,7 +312,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
             <ChevronDown size={11} className={`transition-transform ${showExport ? 'rotate-180' : ''}`} />
           </button>
           {showExport && (
-            <div className="absolute right-0 top-11 z-40 w-64 bg-bg-surface border border-border rounded-xl shadow-2xl overflow-hidden">
+            <div className="absolute right-0 top-11 z-40 w-64 bg-bg-surface border border-border rounded overflow-hidden">
               {!exportMode ? (
                 <>
                   <button onClick={() => doExport('view')} className="w-full text-left px-4 py-3 hover:bg-bg-elevated transition-colors">
@@ -364,7 +363,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
       </div>
 
       {/* ── Equity curve ── */}
-      <div className="card rounded-xl p-6">
+      <div className="card rounded p-6">
         <h3 className="font-bold text-base text-text mb-1">Equity Curve</h3>
         <p className="mono-label mb-5">Cumulative P&L — {ft.length} closed trades</p>
         {ft.length === 0 ? (
@@ -390,13 +389,13 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
                 <CartesianGrid stroke={axisStroke} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="dateLabel"
-                  tick={{ fill: tickColor, fontSize: 12, fontFamily: 'var(--font-geist-mono)' }}
+                  tick={{ fill: tickColor, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}
                   axisLine={{ stroke: axisStroke }} tickLine={false}
                   interval="preserveStartEnd"
                 />
                 <YAxis
                   domain={[yMin, yMax]}
-                  tick={{ fill: tickColor, fontSize: 12, fontFamily: 'var(--font-geist-mono)' }}
+                  tick={{ fill: tickColor, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}
                   axisLine={{ stroke: axisStroke }} tickLine={false}
                   tickFormatter={v => `$${v}`} width={68}
                 />
@@ -406,8 +405,8 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
                   type="monotone" dataKey="cumPnl"
                   stroke="url(#eqStroke)" strokeWidth={2}
                   fill="url(#eqFill)"
-                  dot={{ r: 3, fill: CYAN, stroke: '#0A0A0B', strokeWidth: 1 }}
-                  activeDot={{ r: 5, fill: CYAN, stroke: '#0A0A0B', strokeWidth: 2 }}
+                  dot={{ r: 3, fill: GREEN, stroke: '#0b0e11', strokeWidth: 1 }}
+                  activeDot={{ r: 5, fill: GREEN, stroke: '#0b0e11', strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -417,7 +416,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
 
       {/* ── Win/Loss + Strategy ── */}
       <div className="grid lg:grid-cols-2 gap-5">
-        <div className="card rounded-xl p-6">
+        <div className="card rounded p-6">
           <h3 className="font-bold text-base text-text mb-1">Win / Loss Split</h3>
           <p className="mono-label mb-5">Out of {ft.length} closed trades</p>
           <ResponsiveContainer width="100%" height={240}>
@@ -425,7 +424,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
               <Pie data={winLoss} dataKey="value" innerRadius={70} outerRadius={110} paddingAngle={3}>
                 {winLoss.map((e, i) => <Cell key={i} fill={e.color} />)}
               </Pie>
-              <Legend wrapperStyle={{ fontSize: 12, fontFamily: 'var(--font-geist-mono)', color: tooltipText }} />
+              <Legend wrapperStyle={{ fontSize: 12, fontFamily: "'JetBrains Mono', monospace", color: tooltipText }} />
               <Tooltip contentStyle={ts} labelStyle={{ color: tooltipLabel }} itemStyle={{ color: tooltipText }} />
             </PieChart>
           </ResponsiveContainer>
@@ -454,7 +453,7 @@ export default function AnalyticsCharts({ trades: allTrades }: { trades: any[] }
       )}
 
       {/* ── Mistake analysis ── */}
-      <div className="card rounded-xl p-6">
+      <div className="card rounded p-6">
         <h3 className="font-bold text-base text-text mb-1">Mistake Cost Analysis</h3>
         <p className="mono-label mb-5">What's your most expensive habit?</p>
         {cleanCount === 0 && mistakeData.length === 0 ? (

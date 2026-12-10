@@ -33,11 +33,11 @@ export default function DailyQuote({ variant = 'feature' }: { variant?: 'feature
 
   if (variant === 'compact') {
     return (
-      <div className="card rounded-xl p-6 border-l-2 border-l-accent relative">
+      <div className="card rounded p-6 border-l-2 border-l-yellow relative">
         <p className="text-base text-text leading-relaxed">
           "{q.text}"
         </p>
-        <p className="mt-4 font-mono text-[11px] tracking-widest text-accent uppercase">
+        <p className="mt-4 font-mono text-[11px] tracking-widest text-yellow uppercase">
           — {q.author}
         </p>
       </div>
@@ -49,11 +49,11 @@ export default function DailyQuote({ variant = 'feature' }: { variant?: 'feature
       <div className="mono-label mb-6">
         Daily Edge · {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
       </div>
-      <div className="border-l-2 border-accent pl-8">
+      <div className="border-l-2 border-yellow pl-8">
         <p className="text-2xl md:text-3xl font-medium text-text leading-[1.5] max-w-3xl">
           {q.text}
         </p>
-        <p className="mt-6 font-mono text-[11px] tracking-widest text-accent uppercase">
+        <p className="mt-6 font-mono text-[11px] tracking-widest text-yellow uppercase">
           — {q.author}
         </p>
       </div>

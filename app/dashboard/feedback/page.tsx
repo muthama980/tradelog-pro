@@ -54,13 +54,13 @@ export default function FeedbackPage() {
       </div>
 
       {submitted ? (
-        <div className="card rounded-xl p-12 text-center">
+        <div className="card rounded p-12 text-center">
           <CheckCircle className="text-signal-green mx-auto mb-4" size={40} strokeWidth={1.5} />
           <h2 className="text-xl font-bold text-text mb-2">Thanks for the feedback!</h2>
           <p className="text-text-muted text-sm">We'll look into this within 24 hours.</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="card rounded-xl p-8 space-y-6">
+        <form onSubmit={handleSubmit} className="card rounded p-8 space-y-6">
           <div>
             <label className="mono-label block mb-2">Issue Type</label>
             <select

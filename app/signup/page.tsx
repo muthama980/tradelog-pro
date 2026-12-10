@@ -201,7 +201,7 @@ function SignupForm() {
       <h2 className="font-bold text-2xl text-text mb-1">Begin your trial</h2>
       <p className="text-text-muted text-sm mb-2">{refCode ? 'Eight days free' : 'Four days free'} · No credit card required</p>
       {plan && (
-        <div className="inline-block font-mono text-[10px] tracking-widest text-accent uppercase border border-accent/30 px-2.5 py-1 rounded-full mb-6">
+        <div className="inline-block font-mono text-[10px] tracking-widest text-yellow uppercase border border-yellow/30 px-2.5 py-1 rounded-sm mb-6">
           Plan: {plan}
         </div>
       )}
@@ -377,7 +377,7 @@ function SignupForm() {
             checked={emailOptIn}
             onChange={(e) => setEmailOptIn(e.target.checked)}
             disabled={loading}
-            className="mt-0.5 accent-[#00D9FF] cursor-pointer"
+            className="mt-0.5 accent-[#f0b90b] cursor-pointer"
           />
           <label htmlFor="email_opt_in" className="text-sm text-text-muted cursor-pointer leading-relaxed select-none">
             Send me trading tips and product updates
@@ -412,13 +412,13 @@ export default function SignupPage() {
     <div className="min-h-screen bg-bg flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center gap-3 mb-10">
-          <div className="w-8 h-8 bg-accent rounded-[4px] flex items-center justify-center">
+          <div className="w-8 h-8 bg-yellow rounded flex items-center justify-center">
             <span className="font-mono text-[11px] font-black text-bg tracking-[-0.05em]">TLP</span>
           </div>
-          <span className="font-bold text-base text-text">TradeLog<span className="text-accent">Pro</span></span>
+          <span className="font-semibold text-base text-text">TradeLog</span>
         </Link>
 
-        <div className="card rounded-xl p-8">
+        <div className="card rounded p-8">
           <Suspense fallback={<div className="text-text-dim">Loading…</div>}>
             <SignupForm />
           </Suspense>

@@ -9,7 +9,7 @@ export default function CoachLoading() {
         <div className="h-4 bg-bg-elevated rounded w-96"></div>
       </div>
 
-      <div className="card rounded-xl p-6 mb-5 animate-pulse">
+      <div className="card rounded p-6 mb-5 animate-pulse">
         <div className="h-4 bg-bg-elevated rounded w-1/4 mb-4"></div>
         <div className="space-y-2">
           <div className="h-4 bg-bg-elevated rounded w-full"></div>
@@ -22,7 +22,7 @@ export default function CoachLoading() {
         {Array.from({ length: 3 }).map((_, i) => <CardSkeleton key={i} />)}
       </div>
 
-      <div className="card rounded-xl p-6 animate-pulse">
+      <div className="card rounded p-6 animate-pulse">
         <div className="h-4 bg-bg-elevated rounded w-1/3 mb-4"></div>
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (

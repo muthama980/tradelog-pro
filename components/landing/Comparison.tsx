@@ -57,7 +57,7 @@ const SECTIONS = [
 type CellValue = boolean | string;
 
 function Cell({ v, highlight }: { v: CellValue; highlight?: boolean }) {
-  if (v === true)   return <Check className={`mx-auto ${highlight ? 'text-accent' : 'text-signal-green'}`} size={16} strokeWidth={2.5} />;
+  if (v === true)   return <Check className={`mx-auto ${highlight ? 'text-yellow' : 'text-signal-green'}`} size={16} strokeWidth={2.5} />;
   if (v === false)  return <X className="text-text-dim/30 mx-auto" size={16} strokeWidth={2} />;
   if (v === 'soon') return (
     <div className="flex justify-center">
@@ -84,7 +84,7 @@ export default function Comparison() {
           </p>
         </div>
 
-        <div className="card rounded-xl overflow-hidden">
+        <div className="card rounded overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -93,8 +93,8 @@ export default function Comparison() {
                   <th className="p-5 text-center font-mono text-[10px] tracking-widest text-text-dim uppercase">
                     Core<br /><span className="font-mono text-[9px] text-text-dim/50 tracking-normal normal-case">$19/mo</span>
                   </th>
-                  <th className="p-5 text-center font-mono text-[10px] tracking-widest uppercase bg-accent/[0.03]">
-                    <span className="text-accent">Pro</span><br /><span className="font-mono text-[9px] text-text-dim/50 tracking-normal normal-case">$25/mo</span>
+                  <th className="p-5 text-center font-mono text-[10px] tracking-widest uppercase bg-yellow/[0.03]">
+                    <span className="text-yellow">Pro</span><br /><span className="font-mono text-[9px] text-text-dim/50 tracking-normal normal-case">$25/mo</span>
                   </th>
                   <th className="p-5 text-center font-mono text-[10px] tracking-widest text-text-dim uppercase">
                     Elite<br /><span className="font-mono text-[9px] text-text-dim/50 tracking-normal normal-case">$40/mo</span>
@@ -113,7 +113,7 @@ export default function Comparison() {
                       <tr key={row.feature} className={`border-b border-border/50 ${i % 2 !== 0 ? 'bg-bg-surface/30' : ''}`}>
                         <td className="p-5 text-sm text-text-muted">{row.feature}</td>
                         <td className="p-5 text-center"><Cell v={row.core} /></td>
-                        <td className="p-5 text-center bg-accent/[0.03]"><Cell v={row.pro} highlight /></td>
+                        <td className="p-5 text-center bg-yellow/[0.03]"><Cell v={row.pro} highlight /></td>
                         <td className="p-5 text-center"><Cell v={row.elite} /></td>
                       </tr>
                     ))}

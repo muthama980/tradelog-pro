@@ -253,12 +253,12 @@ export default function AdminAffiliatesPage() {
 
       {/* Toasts */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg font-mono">
           <Check size={13} /> {toast}
         </div>
       )}
       {toastErr && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-red/40 text-signal-red text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-red/40 text-signal-red text-sm px-4 py-2.5 rounded-lg font-mono">
           <AlertTriangle size={13} /> {toastErr}
         </div>
       )}
@@ -267,7 +267,7 @@ export default function AdminAffiliatesPage() {
       {approvalModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/70" onClick={() => setApprovalModal(null)} />
-          <div className="relative card rounded-xl p-8 max-w-md w-full">
+          <div className="relative card rounded p-8 max-w-md w-full">
             <button onClick={() => setApprovalModal(null)} className="absolute top-5 right-5 text-text-dim hover:text-text transition">
               <X size={18} />
             </button>
@@ -360,7 +360,7 @@ export default function AdminAffiliatesPage() {
             { label: 'Rejected', val: counts.rejected, color: 'text-signal-red' },
             { label: 'Total',    val: counts.total,    color: 'text-text' },
           ].map(({ label, val, color }) => (
-            <div key={label} className="card rounded-xl p-5">
+            <div key={label} className="card rounded p-5">
               <p className="mono-label mb-2">{label}</p>
               <p className={`font-mono text-2xl font-bold tabular ${color}`}>{val}</p>
             </div>
@@ -376,7 +376,7 @@ export default function AdminAffiliatesPage() {
             onClick={() => setFilter(f)}
             className={`font-mono text-[11px] uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-colors ${
               filter === f
-                ? 'bg-accent/10 border-accent/40 text-accent'
+                ? 'bg-yellow-bg border-yellow/40 text-yellow'
                 : 'border-border text-text-muted hover:text-text'
             }`}
           >
@@ -402,12 +402,12 @@ export default function AdminAffiliatesPage() {
       {loading ? (
         <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <CardSkeleton key={i} />)}</div>
       ) : filtered.length === 0 ? (
-        <div className="card rounded-xl py-16 text-center">
+        <div className="card rounded py-16 text-center">
           <UserPlus size={32} className="text-text-muted mx-auto mb-3" strokeWidth={1.2} />
           <p className="text-text-muted text-sm">No {filter !== 'all' ? filter : ''} applications yet.</p>
         </div>
       ) : (
-        <div className="card rounded-xl overflow-hidden">
+        <div className="card rounded overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
               <thead>

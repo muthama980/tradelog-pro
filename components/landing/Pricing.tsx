@@ -166,9 +166,9 @@ export default function Pricing({
               const inner = (
                 <>
                   {t.badge && (
-                    <div className={`absolute -top-3 left-6 font-mono text-[10px] tracking-widest uppercase px-3 py-1 rounded-full ${
+                    <div className={`absolute -top-3 left-6 font-mono text-[10px] tracking-widest uppercase px-3 py-1 rounded-sm ${
                       t.highlight
-                        ? 'bg-accent text-bg'
+                        ? 'bg-yellow text-bg'
                         : t.comingSoon
                         ? 'bg-bg-elevated text-accent border border-accent/40'
                         : 'bg-bg-elevated text-text-dim border border-border'
@@ -238,12 +238,9 @@ export default function Pricing({
                 return (
                   <div
                     key={t.name}
-                    className="p-px rounded-xl"
-                    style={{ background: 'linear-gradient(135deg, rgba(0,217,255,0.4) 0%, rgba(0,217,255,0.1) 40%, rgba(139,92,246,0.25) 100%)' }}
+                    className="relative flex flex-col rounded border border-border bg-bg-surface p-7 h-full"
                   >
-                    <div className="relative flex flex-col rounded-[11px] bg-bg-surface p-7 h-full">
-                      {inner}
-                    </div>
+                    {inner}
                   </div>
                 );
               }
@@ -251,9 +248,9 @@ export default function Pricing({
               return (
                 <div
                   key={t.name}
-                  className={`relative flex flex-col rounded-xl border p-7 transition-all ${
+                  className={`relative flex flex-col rounded border p-7 transition-all ${
                     t.highlight
-                      ? 'border-accent/50 bg-bg-surface shadow-[0_0_40px_rgba(0,217,255,0.06)]'
+                      ? 'border-yellow/50 bg-bg-surface'
                       : 'border-border bg-bg-surface'
                   }`}
                 >
@@ -273,7 +270,7 @@ export default function Pricing({
 
       {/* Coming Soon toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-bg-elevated border border-accent/30 text-text text-sm px-5 py-3 rounded-xl shadow-lg font-mono tracking-wide whitespace-nowrap pointer-events-none">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-bg-elevated border border-yellow/30 text-text text-sm px-5 py-3 rounded font-mono tracking-wide whitespace-nowrap pointer-events-none">
           {toast}
         </div>
       )}

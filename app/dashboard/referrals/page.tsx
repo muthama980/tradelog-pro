@@ -119,7 +119,7 @@ export default function ReferralsPage() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono tracking-wide flex items-center gap-2">
+        <div className="fixed bottom-6 right-6 z-50 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg font-mono tracking-wide flex items-center gap-2">
           <Check size={13} /> {toast}
         </div>
       )}
@@ -134,7 +134,7 @@ export default function ReferralsPage() {
       </div>
 
       {/* Referral link section */}
-      <div className="card rounded-xl p-6 mb-6">
+      <div className="card rounded p-6 mb-6">
         {!data?.link ? (
           <div className="text-center py-6">
             <Share2 size={36} className="text-text-muted mx-auto mb-4" strokeWidth={1.2} />
@@ -153,7 +153,7 @@ export default function ReferralsPage() {
               <div>
                 <h3 className="font-bold text-base text-text">Your Referral Link</h3>
                 <p className="text-text-muted text-sm mt-0.5">
-                  You earn <span className="text-accent font-semibold">{Math.round(data.link.commission_rate * 100)}%</span> of every subscription for 12 months
+                  You earn <span className="text-yellow font-semibold">{Math.round(data.link.commission_rate * 100)}%</span> of every subscription for 12 months
                 </p>
               </div>
               <span className={`font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full border ${
@@ -216,7 +216,7 @@ export default function ReferralsPage() {
           ].map((k, i) => {
             const Icon = k.icon;
             return (
-              <div key={i} className="card rounded-xl p-5">
+              <div key={i} className="card rounded p-5">
                 <div className="flex items-center justify-between mb-3">
                   <span className="mono-label">{k.label}</span>
                   <Icon size={13} className={k.color} strokeWidth={1.7} />
@@ -230,7 +230,7 @@ export default function ReferralsPage() {
 
       {/* Referred users table */}
       {data?.link && (
-        <div className="card rounded-xl overflow-hidden mb-6">
+        <div className="card rounded overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-border">
             <h3 className="font-bold text-base text-text">Referred Users</h3>
           </div>
@@ -284,17 +284,17 @@ export default function ReferralsPage() {
 
       {/* Earnings & Payouts */}
       {data?.link && (
-        <div className="card rounded-xl p-6">
+        <div className="card rounded p-6">
           <h3 className="font-bold text-base text-text mb-5">Earnings & Payouts</h3>
 
           <div className="grid sm:grid-cols-2 gap-4 mb-5">
-            <div className="bg-bg border border-border rounded-xl p-4">
+            <div className="bg-bg border border-border rounded p-4">
               <p className="mono-label mb-2">Pending Earnings</p>
-              <p className="font-mono text-2xl font-bold text-accent tabular">
+              <p className="font-mono text-2xl font-bold text-yellow tabular">
                 ${(data.pendingEarnings ?? 0).toFixed(2)}
               </p>
             </div>
-            <div className="bg-bg border border-border rounded-xl p-4">
+            <div className="bg-bg border border-border rounded p-4">
               <p className="mono-label mb-2">Total Paid Out</p>
               <p className="font-mono text-2xl font-bold text-signal-green tabular">
                 ${(data.totalPaid ?? 0).toFixed(2)}

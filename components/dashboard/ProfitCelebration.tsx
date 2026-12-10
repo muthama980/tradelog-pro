@@ -23,7 +23,7 @@ const HEADINGS = [
   'Profit locked in! ✅',
 ];
 
-const CONFETTI_COLORS = ['#00D9FF', '#22C55E', '#FBBF24', '#FAFAFA', '#EF4444'];
+const CONFETTI_COLORS = ['#f0b90b', '#0ecb81', '#2eaadc', '#eaecef', '#f6465d'];
 
 function rand(min: number, max: number) {
   return Math.random() * (max - min) + min;
@@ -90,9 +90,9 @@ export default function ProfitCelebration({
       </div>
 
       {/* Card */}
-      <div className="relative z-10 bg-[#111113] border border-[#1F1F23] rounded-2xl max-w-[420px] w-full p-8 text-center">
+      <div className="relative z-10 bg-bg-surface border border-border rounded max-w-[420px] w-full p-8 text-center">
         <div className="flex justify-center mb-4">
-          <Trophy size={48} color="#22C55E" strokeWidth={1.5} />
+          <Trophy size={48} color="#0ecb81" strokeWidth={1.5} />
         </div>
 
         <h2 className="text-2xl font-bold text-text mb-2">{heading}</h2>
@@ -114,7 +114,7 @@ export default function ProfitCelebration({
               href={`https://twitter.com/intent/tweet?text=${encodedDetails}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 bg-[#18181B] hover:bg-[#1F1F23] border border-[#1F1F23] rounded-lg px-4 py-2 text-sm text-text-muted hover:text-text transition-colors"
+              className="flex items-center gap-1.5 bg-bg-elevated hover:bg-elevated border border-border rounded px-4 py-2 text-sm text-text-muted hover:text-text transition-colors"
             >
               <Share2 size={13} /> Twitter/X
             </a>
@@ -122,7 +122,7 @@ export default function ProfitCelebration({
               href={`https://www.facebook.com/sharer/sharer.php?u=https://tradelogpro.xyz&quote=${encodedDetails}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 bg-[#18181B] hover:bg-[#1F1F23] border border-[#1F1F23] rounded-lg px-4 py-2 text-sm text-text-muted hover:text-text transition-colors"
+              className="flex items-center gap-1.5 bg-bg-elevated hover:bg-elevated border border-border rounded px-4 py-2 text-sm text-text-muted hover:text-text transition-colors"
             >
               <Share2 size={13} /> Facebook
             </a>
@@ -130,7 +130,7 @@ export default function ProfitCelebration({
               href={`https://wa.me/?text=${encodedDetails}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 bg-[#18181B] hover:bg-[#1F1F23] border border-[#1F1F23] rounded-lg px-4 py-2 text-sm text-text-muted hover:text-text transition-colors"
+              className="flex items-center gap-1.5 bg-bg-elevated hover:bg-elevated border border-border rounded px-4 py-2 text-sm text-text-muted hover:text-text transition-colors"
             >
               <Share2 size={13} /> WhatsApp
             </a>

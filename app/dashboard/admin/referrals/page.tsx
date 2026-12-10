@@ -37,7 +37,7 @@ interface Overview {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const TYPE_BADGE: Record<string, string> = {
-  partner: 'border-accent/30 bg-accent/10 text-accent',
+  partner: 'border-yellow/30 bg-yellow-bg text-yellow',
   user:    'border-border bg-bg-elevated text-text-muted',
 };
 
@@ -253,12 +253,12 @@ export default function AdminReferralsPage() {
 
       {/* Toasts */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-green/40 text-signal-green text-sm px-4 py-2.5 rounded-lg font-mono">
           <Check size={13} /> {toast}
         </div>
       )}
       {toastErr && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-red/40 text-signal-red text-sm px-4 py-2.5 rounded-lg shadow-xl font-mono">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-bg-elevated border border-signal-red/40 text-signal-red text-sm px-4 py-2.5 rounded-lg font-mono">
           <AlertTriangle size={13} /> {toastErr}
         </div>
       )}
@@ -267,7 +267,7 @@ export default function AdminReferralsPage() {
       {payModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/70" onClick={() => setPayModal(null)} />
-          <div className="relative card rounded-xl p-8 max-w-md w-full">
+          <div className="relative card rounded p-8 max-w-md w-full">
             <button onClick={() => setPayModal(null)} className="absolute top-5 right-5 text-text-dim hover:text-text transition"><X size={18} /></button>
             <h3 className="font-bold text-xl text-text mb-1">Record Payout</h3>
             <p className="text-text-muted text-sm mb-6">Max owed: <span className="text-accent font-mono">${payModal.maxAmount.toFixed(2)}</span></p>
@@ -331,7 +331,7 @@ export default function AdminReferralsPage() {
           ].map((k, i) => {
             const Icon = k.icon;
             return (
-              <div key={i} className="card rounded-xl p-5">
+              <div key={i} className="card rounded p-5">
                 <div className="flex items-center justify-between mb-3">
                   <span className="mono-label">{k.label}</span>
                   <Icon size={13} className={k.color} strokeWidth={1.7} />
@@ -399,15 +399,15 @@ export default function AdminReferralsPage() {
             const totalPaid  = subscribed.reduce((s, r) => s + Number(r.commission_paid || 0), 0);
             return (
               <div className="grid sm:grid-cols-3 gap-3 mb-6">
-                <div className="card rounded-xl p-4">
+                <div className="card rounded p-4">
                   <p className="mono-label mb-1">Subscribed Referrals</p>
                   <p className="font-mono text-xl font-bold text-text">{subscribed.length}</p>
                 </div>
-                <div className="card rounded-xl p-4">
+                <div className="card rounded p-4">
                   <p className="mono-label mb-1">Commission Owed</p>
                   <p className="font-mono text-xl font-bold text-amber-400">${Math.max(0, totalOwed).toFixed(2)}</p>
                 </div>
-                <div className="card rounded-xl p-4 flex items-center justify-between gap-3">
+                <div className="card rounded p-4 flex items-center justify-between gap-3">
                   <div>
                     <p className="mono-label mb-1">Paid Out</p>
                     <p className="font-mono text-xl font-bold text-signal-green">${totalPaid.toFixed(2)}</p>
@@ -430,7 +430,7 @@ export default function AdminReferralsPage() {
           })()}
 
           {/* Referrals table */}
-          <div className="card rounded-xl overflow-hidden">
+          <div className="card rounded overflow-hidden">
             <div className="px-5 py-3.5 border-b border-border">
               <h3 className="font-bold text-sm text-text">Referred Users</h3>
             </div>
@@ -501,7 +501,7 @@ export default function AdminReferralsPage() {
       ) : (
         <>
           {/* Create partner link form */}
-          <div className="card rounded-xl overflow-hidden mb-6">
+          <div className="card rounded overflow-hidden mb-6">
             <button
               onClick={() => setShowForm(v => !v)}
               className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-bg-elevated/30 transition-colors"
@@ -538,7 +538,7 @@ export default function AdminReferralsPage() {
                         autoComplete="off"
                       />
                       {userResults.length > 0 && (
-                        <div className="absolute top-full mt-1 left-0 right-0 z-30 bg-bg-surface border border-border rounded-lg shadow-2xl overflow-hidden">
+                        <div className="absolute top-full mt-1 left-0 right-0 z-30 bg-bg-surface border border-border rounded overflow-hidden">
                           {userResults.map(u => (
                             <button
                               key={u.id} type="button"
@@ -573,7 +573,7 @@ export default function AdminReferralsPage() {
               <button
                 key={f} onClick={() => setFilter(f)}
                 className={`font-mono text-[11px] uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-colors ${
-                  filter === f ? 'bg-accent/10 border-accent/40 text-accent' : 'border-border text-text-muted hover:text-text'
+                  filter === f ? 'bg-yellow-bg border-yellow/40 text-yellow' : 'border-border text-text-muted hover:text-text'
                 }`}
               >
                 {f}
@@ -586,12 +586,12 @@ export default function AdminReferralsPage() {
           {loading ? (
             <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)}</div>
           ) : filteredLinks.length === 0 ? (
-            <div className="card rounded-xl py-16 text-center">
+            <div className="card rounded py-16 text-center">
               <Link2 size={32} className="text-text-muted mx-auto mb-3" strokeWidth={1.2} />
               <p className="text-text-muted text-sm">No {filter !== 'all' ? filter : ''} referral links yet.</p>
             </div>
           ) : (
-            <div className="card rounded-xl overflow-hidden">
+            <div className="card rounded overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px]">
                   <thead>

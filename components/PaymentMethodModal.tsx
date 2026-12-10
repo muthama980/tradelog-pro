@@ -122,7 +122,7 @@ export default function PaymentMethodModal({ isOpen, onClose, planKey, planName,
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4"
       onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
     >
-      <div className="relative w-full max-w-md bg-bg-surface border border-border rounded-2xl p-7 shadow-2xl">
+      <div className="relative w-full max-w-md bg-bg-surface border border-border rounded p-7">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-text-dim hover:text-text transition"
@@ -135,7 +135,7 @@ export default function PaymentMethodModal({ isOpen, onClose, planKey, planName,
           <p className="mono-label mb-2">How would you like to pay?</p>
           <h2 className="text-xl font-bold text-text">{planName} Plan</h2>
           <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="font-mono text-3xl font-bold text-accent">{planPrice}</span>
+            <span className="font-mono text-3xl font-bold text-yellow">{planPrice}</span>
             <span className="text-text-dim text-sm">/month</span>
           </div>
         </div>
@@ -154,7 +154,7 @@ export default function PaymentMethodModal({ isOpen, onClose, planKey, planName,
                 key={m.id}
                 onClick={() => handleSelect(m)}
                 disabled={!!loading}
-                className={`w-full flex items-center gap-4 p-4 rounded-xl border text-left transition-all
+                className={`w-full flex items-center gap-4 p-4 rounded border text-left transition-all
                   border-border bg-bg hover:border-accent/60 hover:bg-bg-elevated active:scale-[0.99]
                   disabled:opacity-60 disabled:cursor-not-allowed
                   ${isLoading ? 'border-accent/40' : ''}

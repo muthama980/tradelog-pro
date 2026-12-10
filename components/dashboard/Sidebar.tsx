@@ -61,14 +61,14 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
   }
 
   const sidebarContent = (
-    <aside className="w-60 h-full bg-bg-surface flex flex-col border-r border-border">
+    <aside className="w-[220px] h-full bg-bg flex flex-col border-r border-border">
       <div className="flex-1 overflow-y-auto sidebar-scroll">
-        <div className="p-5 border-b border-border flex items-center justify-between">
+        <div className="px-4 py-3.5 border-b border-border flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-accent rounded-[3px] flex items-center justify-center">
+            <div className="w-7 h-7 bg-yellow rounded flex items-center justify-center">
               <span className="font-mono text-[9px] font-black text-bg tracking-[-0.05em]">TLP</span>
             </div>
-            <span className="font-bold text-sm text-text">TradeLog<span className="text-accent">Pro</span></span>
+            <span className="font-semibold text-base text-text">TradeLog</span>
           </Link>
           {/* X button — mobile only */}
           <button
@@ -80,7 +80,8 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
           </button>
         </div>
 
-        <nav className="px-3 py-5 space-y-0.5" data-tour="sidebar">
+        <p className="px-4 pt-5 pb-2 text-2xs font-medium text-text-muted uppercase tracking-widest">Trading</p>
+        <nav className="px-2 space-y-0.5" data-tour="sidebar">
           {NAV.map((item) => {
             const Icon   = item.icon;
             const active = pathname === item.href || pathname.startsWith(item.href + '/');
@@ -90,10 +91,10 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
                 href={item.href}
                 onClick={onClose}
                 data-tour={item.tour}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                className={`flex items-center gap-3 px-4 py-2.5 text-sm transition-colors relative ${
                   active
-                    ? 'bg-accent/10 text-accent border-l-2 border-accent'
-                    : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+                    ? 'text-yellow bg-yellow-bg border-l-2 border-yellow'
+                    : 'text-text-muted hover:text-text hover:bg-elevated'
                 }`}
               >
                 <Icon size={15} strokeWidth={1.7} />
@@ -103,11 +104,12 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-border space-y-0.5">
+        <p className="px-4 pt-5 pb-2 text-2xs font-medium text-text-muted uppercase tracking-widest">Account</p>
+        <div className="px-2 space-y-0.5">
         {plan && (
-          <div className="px-3 py-2 mb-1">
+          <div className="px-4 py-2 mb-1">
             <span className={`font-mono text-[10px] tracking-widest uppercase ${
-              plan === 'cancelled' ? 'text-signal-red' : plan === 'trial' ? 'text-text-muted' : 'text-accent'
+              plan === 'cancelled' ? 'text-signal-red' : plan === 'trial' ? 'text-text-muted' : 'text-yellow'
             }`}>
               {plan === 'trial'
                 ? `Trial · ${planIntent === 'core' ? 'Core' : 'Pro'}`
@@ -118,10 +120,10 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
         <Link
           href="/dashboard/help"
           onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+          className={`flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
             pathname === '/dashboard/help'
-              ? 'bg-accent/10 text-accent border-l-2 border-accent'
-              : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+              ? 'text-yellow bg-yellow-bg border-l-2 border-yellow'
+              : 'text-text-muted hover:text-text hover:bg-elevated'
           }`}
         >
           <HelpCircle size={15} strokeWidth={1.7} />
@@ -130,10 +132,10 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
         <Link
           href="/dashboard/settings"
           onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+          className={`flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
             pathname === '/dashboard/settings'
-              ? 'bg-accent/10 text-accent border-l-2 border-accent'
-              : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+              ? 'text-yellow bg-yellow-bg border-l-2 border-yellow'
+              : 'text-text-muted hover:text-text hover:bg-elevated'
           }`}
         >
           <Settings size={15} strokeWidth={1.7} />
@@ -142,10 +144,10 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
         <Link
           href="/dashboard/feedback"
           onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+          className={`flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
             pathname === '/dashboard/feedback'
-              ? 'bg-accent/10 text-accent border-l-2 border-accent'
-              : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+              ? 'text-yellow bg-yellow-bg border-l-2 border-yellow'
+              : 'text-text-muted hover:text-text hover:bg-elevated'
           }`}
         >
           <Flag size={15} strokeWidth={1.7} />
@@ -153,12 +155,13 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
         </Link>
         {isAdmin && (
           <div>
+            <p className="px-4 pt-4 pb-2 text-2xs font-medium text-text-muted uppercase tracking-widest">Admin</p>
             <button
               onClick={() => setAdminOpen(v => !v)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
                 pathname.startsWith('/dashboard/admin')
-                  ? 'bg-accent/10 text-accent border-l-2 border-accent'
-                  : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+                  ? 'text-yellow bg-yellow-bg border-l-2 border-yellow'
+                  : 'text-text-muted hover:text-text hover:bg-elevated'
               }`}
             >
               <Shield size={15} strokeWidth={1.7} />
@@ -183,10 +186,10 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
                       key={item.href}
                       href={item.href}
                       onClick={onClose}
-                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm transition-colors ${
+                      className={`flex items-center gap-2.5 px-4 py-2 text-sm transition-colors ${
                         active
-                          ? 'text-accent bg-accent/5'
-                          : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+                          ? 'text-yellow bg-yellow-bg'
+                          : 'text-text-muted hover:text-text hover:bg-elevated'
                       }`}
                     >
                       <Icon size={13} strokeWidth={1.7} />
@@ -200,7 +203,7 @@ export default function DashboardSidebar({ isOpen, onClose }: Props) {
         )}
         <button
           onClick={signOut}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text-muted hover:text-signal-red hover:bg-bg-elevated transition-colors"
+          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-text-muted hover:text-red hover:bg-elevated transition-colors"
         >
           <LogOut size={15} strokeWidth={1.7} />
           Sign out

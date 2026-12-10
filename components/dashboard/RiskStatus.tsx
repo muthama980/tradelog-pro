@@ -155,7 +155,7 @@ export default function RiskStatus() {
   const Icon = state.level === 'green' ? ShieldCheck : state.level === 'yellow' ? AlertTriangle : OctagonX;
 
   return (
-    <div className={`rounded-xl border ${c.border} ${c.bg} p-4 flex items-start gap-4 mb-8`}>
+    <div className={`rounded border ${c.border} ${c.bg} p-4 flex items-start gap-4 mb-8`}>
       <div className="relative shrink-0 flex items-center justify-center w-6 h-6 mt-0.5">
         <span className={`absolute inset-0 rounded-full ${c.dot} opacity-25 animate-ping`} />
         <Icon className={c.text} size={20} strokeWidth={1.8} />

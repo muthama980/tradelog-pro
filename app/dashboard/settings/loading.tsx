@@ -8,7 +8,7 @@ export default function SettingsLoading() {
 
       <div className="space-y-5">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="card rounded-xl p-7 animate-pulse">
+          <div key={i} className="card rounded p-7 animate-pulse">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-4 h-4 bg-bg-elevated rounded"></div>
               <div className="h-5 bg-bg-elevated rounded w-32"></div>

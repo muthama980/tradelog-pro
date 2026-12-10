@@ -3,7 +3,7 @@
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useTheme } from '@/components/ThemeProvider';
 
-const CHART_CYAN = '#00D9FF';
+const CHART_GREEN = '#0ecb81';
 
 export default function OverviewChart({ trades }: { trades: any[] }) {
   const { theme } = useTheme();
@@ -14,9 +14,9 @@ export default function OverviewChart({ trades }: { trades: any[] }) {
   const tooltipText = isLight ? '#09090B' : '#FAFAFA';
   const tooltipStyle = {
     background: isLight ? '#FFFFFF' : '#0A0A0B',
-    border: `1px solid ${isLight ? '#E4E4E7' : '#00D9FF'}`,
+    border: `1px solid ${isLight ? '#E4E4E7' : '#1e2329'}`,
     borderRadius: 8,
-    fontFamily: 'var(--font-geist-mono)',
+    fontFamily: "'JetBrains Mono', monospace",
     fontSize: 12,
     color: tooltipText,
   };
@@ -47,14 +47,14 @@ export default function OverviewChart({ trades }: { trades: any[] }) {
       <AreaChart data={data}>
         <defs>
           <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={CHART_CYAN} stopOpacity={0.35} />
-            <stop offset="100%" stopColor={CHART_CYAN} stopOpacity={0} />
+            <stop offset="0%" stopColor={CHART_GREEN} stopOpacity={0.35} />
+            <stop offset="100%" stopColor={CHART_GREEN} stopOpacity={0} />
           </linearGradient>
         </defs>
         <XAxis dataKey="date" stroke={axisStroke} tickLine={false} fontSize={11} tick={{ fill: tickColor }} />
         <YAxis stroke={axisStroke} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: tickColor }} />
-        <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: isLight ? '#52525B' : CHART_CYAN }} itemStyle={{ color: tooltipText }} />
-        <Area type="monotone" dataKey="pnl" stroke={CHART_CYAN} strokeWidth={2} fill="url(#cyanGrad)" />
+        <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: isLight ? '#52525B' : '#848e9c' }} itemStyle={{ color: tooltipText }} />
+        <Area type="monotone" dataKey="pnl" stroke={CHART_GREEN} strokeWidth={2} fill="url(#cyanGrad)" />
       </AreaChart>
     </ResponsiveContainer>
   );

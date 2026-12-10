@@ -219,14 +219,14 @@ export default function OnboardingTour() {
       {/* Glow border around highlighted element */}
       {rect && (
         <div
-          className="fixed pointer-events-none rounded-xl"
+          className="fixed pointer-events-none rounded"
           style={{
             zIndex: 50,
             left: rect.left - PAD,
             top: rect.top - PAD,
             width: rect.width + PAD * 2,
             height: rect.height + PAD * 2,
-            boxShadow: '0 0 0 2px rgba(0,217,255,0.5), 0 0 20px rgba(0,217,255,0.2)',
+            boxShadow: '0 0 0 2px rgba(240,185,11,0.5), 0 0 20px rgba(240,185,11,0.2)',
           }}
         />
       )}
@@ -243,7 +243,7 @@ export default function OnboardingTour() {
           transition: 'opacity 0.25s ease, transform 0.25s ease',
         }}
       >
-        <div className="card rounded-xl p-6 shadow-2xl" style={{ background: 'var(--bg-surface)' }}>
+        <div className="card rounded p-6" style={{ background: '#12161c' }}>
           {/* Close / skip */}
           <button
             onClick={complete}
@@ -266,7 +266,7 @@ export default function OnboardingTour() {
                 style={{
                   width: i === step ? 16 : 6,
                   height: 6,
-                  background: i === step ? '#00D9FF' : 'var(--border-strong)',
+                  background: i === step ? '#f0b90b' : '#2b3139',
                 }}
               />
             ))}

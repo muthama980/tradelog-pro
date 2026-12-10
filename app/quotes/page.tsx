@@ -40,7 +40,7 @@ export default function QuotesPage() {
           </div>
 
           {/* Today's quote — featured */}
-          <div className="card rounded-xl p-8 md:p-12 mb-16">
+          <div className="card rounded p-8 md:p-12 mb-16">
             <DailyQuote variant="feature" />
           </div>
 
@@ -52,7 +52,7 @@ export default function QuotesPage() {
           </div>
 
           {/* Grid of all quotes */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border rounded-xl overflow-hidden">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border rounded overflow-hidden">
             {ALL_QUOTES.map((q, i) => (
               <div
                 key={i}

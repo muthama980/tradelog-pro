@@ -75,17 +75,17 @@ export default function Hero() {
         {/* ── Dashboard mockup ── full-width, product-forward */}
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 relative">
           {/* Ambient glow underneath */}
-          <div className="absolute top-10 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-accent/[0.07] blur-3xl rounded-full pointer-events-none" />
+          <div className="absolute top-10 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-yellow/[0.05] blur-3xl rounded-full pointer-events-none" />
 
           {/* Browser frame — open at bottom (no border-b) to bleed into ticker */}
-          <div className="relative rounded-t-xl border border-border border-b-0 overflow-hidden shadow-[0_0_80px_rgba(0,217,255,0.07),0_-4px_40px_rgba(0,217,255,0.05)]">
+          <div className="relative rounded-t border border-border border-b-0 overflow-hidden">
 
             {/* Tab bar */}
             <div className="bg-bg border-b border-border px-4 py-2.5 flex items-center gap-3">
               <div className="flex gap-1.5 shrink-0">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#1F1F23]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#1F1F23]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#1F1F23]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-border" />
+                <div className="w-2.5 h-2.5 rounded-full bg-border" />
+                <div className="w-2.5 h-2.5 rounded-full bg-border" />
               </div>
               <div className="flex-1 flex justify-center">
                 <div className="bg-bg-elevated border border-border rounded-md px-3 py-1 inline-flex items-center gap-2 w-56">
@@ -95,7 +95,7 @@ export default function Hero() {
                   </span>
                 </div>
               </div>
-              <span className="font-mono text-[9px] tracking-[0.14em] text-accent uppercase shrink-0 hidden sm:block">
+              <span className="font-mono text-[9px] tracking-[0.14em] text-yellow uppercase shrink-0 hidden sm:block">
                 Live Preview
               </span>
             </div>
@@ -104,14 +104,14 @@ export default function Hero() {
             <div className="flex bg-bg" style={{ minHeight: '440px' }}>
 
               {/* Sidebar */}
-              <div className="w-52 shrink-0 border-r border-border bg-[#0A0A0B] hidden md:flex flex-col">
+              <div className="w-52 shrink-0 border-r border-border bg-bg hidden md:flex flex-col">
                 {/* Logo */}
                 <div className="px-4 py-3.5 border-b border-border flex items-center gap-2.5">
-                  <div className="w-6 h-6 bg-accent rounded-[3px] flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 bg-yellow rounded flex items-center justify-center shrink-0">
                     <span className="font-mono text-[8px] font-black text-bg">TLP</span>
                   </div>
-                  <span className="font-bold text-sm text-text">
-                    TradeLog<span className="text-accent">Pro</span>
+                  <span className="font-semibold text-sm text-text">
+                    TradeLog
                   </span>
                 </div>
                 {/* Nav */}
@@ -121,11 +121,11 @@ export default function Hero() {
                       key={item.label}
                       className={`flex items-center gap-2.5 px-3 py-2 rounded text-[11px] tracking-wide ${
                         item.active
-                          ? 'bg-accent/10 text-accent border-l-2 border-accent ml-[-1px] pl-[11px]'
+                          ? 'bg-yellow-bg text-yellow border-l-2 border-yellow ml-[-1px] pl-[11px]'
                           : 'text-text-dim'
                       }`}
                     >
-                      <div className={`w-1 h-1 rounded-full shrink-0 ${item.active ? 'bg-accent' : 'bg-[#27272A]'}`} />
+                      <div className={`w-1 h-1 rounded-full shrink-0 ${item.active ? 'bg-yellow' : 'bg-border'}`} />
                       <span className="font-mono">{item.label}</span>
                     </div>
                   ))}
@@ -134,7 +134,7 @@ export default function Hero() {
                 <div className="px-2 py-3 border-t border-border">
                   {['Settings', 'Sign out'].map((label) => (
                     <div key={label} className="flex items-center gap-2.5 px-3 py-2 rounded text-[11px] text-text-dim">
-                      <div className="w-1 h-1 rounded-full bg-[#1F1F23] shrink-0" />
+                      <div className="w-1 h-1 rounded-full bg-border shrink-0" />
                       <span className="font-mono tracking-wide">{label}</span>
                     </div>
                   ))}
@@ -151,10 +151,10 @@ export default function Hero() {
                       Tuesday, April 29, 2026
                     </div>
                     <div className="font-bold text-sm text-text tracking-tight">
-                      Welcome back, <span className="text-accent">Alex</span>.
+                      Welcome back, <span className="text-yellow">Alex</span>.
                     </div>
                   </div>
-                  <div className="font-mono text-[9px] tracking-[0.12em] text-bg uppercase bg-accent px-3 py-1.5 rounded font-bold shrink-0">
+                  <div className="font-mono text-[9px] tracking-[0.12em] text-bg uppercase bg-yellow px-3 py-1.5 rounded font-bold shrink-0">
                     + Log Trade
                   </div>
                 </div>
@@ -185,28 +185,28 @@ export default function Hero() {
                       <span className="font-mono text-[9px] tracking-[0.14em] text-text-dim uppercase">
                         P&L Curve · 30d
                       </span>
-                      <span className="font-mono text-xs font-bold text-accent tabular">+$3,847</span>
+                      <span className="font-mono text-xs font-bold text-signal-green tabular">+$3,847</span>
                     </div>
                     <svg viewBox="0 0 480 80" className="w-full h-16" aria-hidden="true">
                       <defs>
                         <linearGradient id="hero-grad" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="#00D9FF" stopOpacity="0.28" />
-                          <stop offset="100%" stopColor="#00D9FF" stopOpacity="0" />
+                          <stop offset="0%" stopColor="#0ecb81" stopOpacity="0.28" />
+                          <stop offset="100%" stopColor="#0ecb81" stopOpacity="0" />
                         </linearGradient>
                       </defs>
                       {[20, 40, 60].map((y) => (
-                        <line key={y} x1="0" x2="480" y1={y} y2={y} stroke="#1F1F23" strokeWidth="0.5" />
+                        <line key={y} x1="0" x2="480" y1={y} y2={y} stroke="#1e2329" strokeWidth="0.5" />
                       ))}
                       <path
                         d="M0,72 L33,70 L66,71 L99,62 L132,67 L165,52 L198,59 L231,43 L264,49 L297,34 L330,40 L363,25 L396,29 L429,15 L462,19 L480,10"
-                        fill="none" stroke="#00D9FF" strokeWidth="1.5"
+                        fill="none" stroke="#0ecb81" strokeWidth="1.5"
                       />
                       <path
                         d="M0,72 L33,70 L66,71 L99,62 L132,67 L165,52 L198,59 L231,43 L264,49 L297,34 L330,40 L363,25 L396,29 L429,15 L462,19 L480,10 L480,80 L0,80 Z"
                         fill="url(#hero-grad)"
                       />
-                      <circle cx="480" cy="10" r="3" fill="#00D9FF" />
-                      <circle cx="480" cy="10" r="7" fill="#00D9FF" opacity="0.2" />
+                      <circle cx="480" cy="10" r="3" fill="#0ecb81" />
+                      <circle cx="480" cy="10" r="7" fill="#0ecb81" opacity="0.2" />
                     </svg>
                   </div>
 

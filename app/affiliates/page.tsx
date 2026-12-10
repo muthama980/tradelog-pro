@@ -106,7 +106,7 @@ export default function AffiliatesPage() {
         <section className="grid-bg relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-bg/30 to-bg pointer-events-none" />
           <div className="relative max-w-5xl mx-auto px-6 lg:px-10 pt-24 pb-20 text-center">
-            <p className="mono-label text-accent mb-4">Partner Program</p>
+            <p className="mono-label text-yellow mb-4">Partner Program</p>
             <h1 className="text-4xl md:text-5xl font-bold text-text tracking-tight mb-5 leading-tight">
               Earn With TradeLog Pro
             </h1>
@@ -116,14 +116,14 @@ export default function AffiliatesPage() {
 
             <div className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
               {/* Content Creators card */}
-              <div className="card rounded-xl p-6 text-left">
+              <div className="card rounded p-6 text-left">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center">
-                    <Video size={18} className="text-accent" strokeWidth={1.7} />
+                  <div className="w-9 h-9 rounded bg-yellow-bg flex items-center justify-center">
+                    <Video size={18} className="text-yellow" strokeWidth={1.7} />
                   </div>
                   <h3 className="font-bold text-text">Content Creators</h3>
                 </div>
-                <p className="font-mono text-xl font-bold text-accent mb-3">Up to 36% recurring</p>
+                <p className="font-mono text-xl font-bold text-yellow mb-3">Up to 36% recurring</p>
                 <ul className="space-y-2">
                   {['YouTube, TikTok, Instagram creators with trading audiences', 'Custom referral links, marketing assets, priority support'].map(t => (
                     <li key={t} className="flex items-start gap-2 text-sm text-text-muted">
@@ -135,14 +135,14 @@ export default function AffiliatesPage() {
               </div>
 
               {/* Community Leaders card */}
-              <div className="card rounded-xl p-6 text-left">
+              <div className="card rounded p-6 text-left">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center">
-                    <Users size={18} className="text-accent" strokeWidth={1.7} />
+                  <div className="w-9 h-9 rounded bg-yellow-bg flex items-center justify-center">
+                    <Users size={18} className="text-yellow" strokeWidth={1.7} />
                   </div>
                   <h3 className="font-bold text-text">Community Leaders</h3>
                 </div>
-                <p className="font-mono text-xl font-bold text-accent mb-3">Up to 36% recurring</p>
+                <p className="font-mono text-xl font-bold text-yellow mb-3">Up to 36% recurring</p>
                 <ul className="space-y-2">
                   {['Discord mods, Telegram admins, Facebook group owners', 'Bulk trial codes, co-branded content, dedicated partner manager'].map(t => (
                     <li key={t} className="flex items-start gap-2 text-sm text-text-muted">
@@ -162,8 +162,8 @@ export default function AffiliatesPage() {
           <h2 className="text-3xl font-bold text-text text-center mb-12">Three steps to earning</h2>
           <div className="grid md:grid-cols-3 gap-6">
             {STEPS.map((step) => (
-              <div key={step.n} className="card rounded-xl p-6">
-                <div className="w-9 h-9 rounded-full bg-accent/10 border border-accent/30 flex items-center justify-center mb-4">
+              <div key={step.n} className="card rounded p-6">
+                <div className="w-9 h-9 rounded-full bg-yellow-bg border border-yellow/30 flex items-center justify-center mb-4">
                   <span className="font-mono font-bold text-accent text-sm">{step.n}</span>
                 </div>
                 <h3 className="font-bold text-text mb-2">{step.title}</h3>
@@ -175,7 +175,7 @@ export default function AffiliatesPage() {
 
         {/* ── Commission Details ─────────────────────────────────── */}
         <section className="max-w-5xl mx-auto px-6 lg:px-10 pb-20">
-          <div className="bg-bg-surface border border-border rounded-xl p-8">
+          <div className="bg-bg-surface border border-border rounded p-8">
             <p className="mono-label mb-3">Commission structure</p>
             <h2 className="text-2xl font-bold text-text mb-2">How much will you earn?</h2>
             <p className="text-text-muted text-sm mb-6">Earn 36% of every subscription for 12 months — recurring monthly income for a full year per referral.</p>
@@ -221,8 +221,8 @@ export default function AffiliatesPage() {
           <h2 className="text-3xl font-bold text-text text-center mb-12">What you get</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WHAT_YOU_GET.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="card rounded-xl p-5">
-                <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center mb-4">
+              <div key={title} className="card rounded p-5">
+                <div className="w-9 h-9 rounded-lg bg-yellow-bg flex items-center justify-center mb-4">
                   <Icon size={17} className="text-accent" strokeWidth={1.7} />
                 </div>
                 <h3 className="font-bold text-text text-sm mb-2">{title}</h3>
@@ -248,7 +248,7 @@ export default function AffiliatesPage() {
                 ))}
               </ul>
             </div>
-            <div className="card rounded-xl p-6">
+            <div className="card rounded p-6">
               <h3 className="font-bold text-text mb-3">Minimum requirements</h3>
               <p className="text-text-muted text-sm leading-relaxed mb-5">
                 Active content creation or community with <strong className="text-text">1,000+ engaged followers</strong>. We value engagement over follower count.
@@ -279,7 +279,7 @@ export default function AffiliatesPage() {
           </p>
 
           {success ? (
-            <div className="card rounded-xl p-10 text-center">
+            <div className="card rounded p-10 text-center">
               <div className="w-14 h-14 rounded-full bg-signal-green/10 border border-signal-green/30 flex items-center justify-center mx-auto mb-5">
                 <Check size={26} className="text-signal-green" strokeWidth={2} />
               </div>
@@ -290,7 +290,7 @@ export default function AffiliatesPage() {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="card rounded-xl p-8 space-y-5">
+            <form onSubmit={handleSubmit} className="card rounded p-8 space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Full Name *">
                   <input

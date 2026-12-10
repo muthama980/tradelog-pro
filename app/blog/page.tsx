@@ -45,7 +45,7 @@ export default async function BlogPage() {
           ) : (
             <>
               {featured && (
-                <div className="relative card rounded-xl overflow-hidden mb-10 group transition">
+                <div className="relative card rounded overflow-hidden mb-10 group transition">
                   <Link href={`/blog/${featured.slug}`} className="block">
                     <div className="grid md:grid-cols-2 gap-0">
                       <div className="flex flex-col justify-center p-8 md:p-10">
@@ -78,7 +78,7 @@ export default async function BlogPage() {
 
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {rest.map((p: any) => (
-                  <div key={p.id} className="relative card rounded-xl group transition flex flex-col">
+                  <div key={p.id} className="relative card rounded group transition flex flex-col">
                     <Link href={`/blog/${p.slug}`} className="flex flex-col flex-1 p-6">
                       <div className="flex items-center gap-3 mb-5">
                         <span className="font-mono text-[10px] tracking-widest text-accent uppercase">

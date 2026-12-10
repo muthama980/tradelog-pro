@@ -332,7 +332,7 @@ export default function JournalPage() {
       {/* ── Trade log form modal ──────────────────────────────────────────── */}
       {showForm && (
         <div className="fixed inset-0 z-50 bg-bg/80 backdrop-blur-sm flex items-start justify-center p-4 md:p-12 overflow-y-auto">
-          <div className="card rounded-xl w-full max-w-2xl p-8 my-8 relative">
+          <div className="card rounded w-full max-w-2xl p-8 my-8 relative">
             <button onClick={closeModal} className="absolute top-5 right-5 text-text-dim hover:text-text transition">
               <X size={18} />
             </button>
@@ -544,8 +544,8 @@ export default function JournalPage() {
                         onClick={() => toggleMistake(m)}
                         className={`font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border transition-colors ${
                           active
-                            ? 'bg-accent/15 border-accent text-accent'
-                            : 'border-border text-text-muted hover:border-accent/40 hover:text-text'
+                            ? 'bg-yellow-bg border-yellow text-yellow'
+                            : 'border-border text-text-muted hover:border-yellow/40 hover:text-text'
                         }`}
                       >{m}</button>
                     );
@@ -645,7 +645,7 @@ export default function JournalPage() {
       {showBulkConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/70" onClick={() => setShowBulkConfirm(false)} />
-          <div className="relative card rounded-xl p-8 max-w-sm w-full border-signal-red/20">
+          <div className="relative card rounded p-8 max-w-sm w-full border-signal-red/20">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-9 h-9 rounded-lg border border-signal-red/30 bg-signal-red/10 flex items-center justify-center shrink-0">
                 <AlertTriangle className="text-signal-red" size={16} />
@@ -676,7 +676,7 @@ export default function JournalPage() {
       )}
 
       {/* ── Trade list ──────────────────────────────────────────────────── */}
-      <div className="card rounded-xl overflow-hidden">
+      <div className="card rounded overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-text-muted">Loading…</div>
         ) : trades.length === 0 ? (
@@ -697,7 +697,7 @@ export default function JournalPage() {
                       type="checkbox"
                       checked={allSelected}
                       onChange={toggleSelectAll}
-                      className="accent-[#00D9FF] cursor-pointer"
+                      className="accent-[#f0b90b] cursor-pointer"
                       title="Select all"
                     />
                   </th>
@@ -714,13 +714,13 @@ export default function JournalPage() {
                 {trades.map((t) => {
                   const isSelected = selectedIds.includes(t.id);
                   return (
-                    <tr key={t.id} className={`border-b border-border/50 transition-colors ${isSelected ? 'bg-accent/5' : 'hover:bg-bg-elevated/50'}`}>
+                    <tr key={t.id} className={`border-b border-border/50 transition-colors ${isSelected ? 'bg-yellow-bg' : 'hover:bg-bg-elevated/50'}`}>
                       <td className="p-4 w-10">
                         <input
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelect(t.id)}
-                          className="accent-[#00D9FF] cursor-pointer"
+                          className="accent-[#f0b90b] cursor-pointer"
                         />
                       </td>
                       <td className="p-4">
@@ -805,7 +805,7 @@ export default function JournalPage() {
 
       {/* ── Floating bulk action bar ─────────────────────────────────────── */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 bg-bg-elevated border border-border rounded-xl px-5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 bg-bg-elevated border border-border rounded px-5 py-3">
           <span className="font-mono text-sm text-text-muted">
             <span className="text-text font-bold">{selectedIds.length}</span> {selectedIds.length === 1 ? 'trade' : 'trades'} selected
           </span>
