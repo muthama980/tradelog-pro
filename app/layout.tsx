@@ -6,7 +6,7 @@ import ChatBot from '@/components/ChatBot';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TradeLog Pro — The Professional Trading Journal',
+  title: 'TradeLog Pro | The Professional Trading Journal',
   description:
     'Crypto, forex, and stocks. One disciplined journal. Pattern coaching that finds the leaks your eyes miss. Built for traders who treat this like a profession.',
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     'TradeLog Pro', 'professional trading journal',
   ],
   openGraph: {
-    title: 'TradeLog Pro — The Professional Trading Journal',
+    title: 'TradeLog Pro | The Professional Trading Journal',
     description: 'Know why you win. Know why you lose. Trade like a professional.',
     type: 'website',
   },
